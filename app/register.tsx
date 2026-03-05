@@ -1,35 +1,26 @@
-import { useRouter } from "expo-router"; // Vagy 'react-navigation' függően a projekttől
+import { useRouter } from "expo-router";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
-import { Alert, Button, Text, TextInput, View } from "react-native";
+import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { auth } from "../firebaseConfig";
 
 export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState(""); // Második jelszó állapota
+  const [confirmPassword, setConfirmPassword] = useState("");
   
-  const router = useRouter(); // Navigációhoz
+  const router = useRouter(); // Ez felelős a navigációért
 
   const register = async () => {
-    // 1. Ellenőrzés: Üres mezők
-    if (!email || !password || !confirmPassword) {
-      Alert.alert("Hiba", "Kérlek tölts ki minden mezőt!");
-      return;
-    }
-
-    // 2. Ellenőrzés: Egyeznek-e a jelszavak
+    // Ellenőrzés: egyeznek-e a jelszavak
     if (password !== confirmPassword) {
       Alert.alert("Hiba", "A két jelszó nem egyezik meg!");
       return;
     }
 
-    // 3. Regisztráció folyamata
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       Alert.alert("Sikeres regisztráció!", "Most jelentkezz be.");
-      
-      // Átirányítás a bejelentkező lapra (feltételezve, hogy 'login' a fájlneved)
       router.replace("/login"); 
     } catch (error: any) {
       Alert.alert("Regisztrációs hiba", error.message);
@@ -37,17 +28,16 @@ export default function Register() {
   };
 
   return (
-    <View style={{ padding: 50, marginTop: 50 }}>
-      <Text>Email</Text>
+    <View style={styles.container}>
+      <Text style={styles.label}>Email</Text>
       <TextInput
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
-        keyboardType="email-address"
         style={styles.input}
       />
 
-      <Text>Jelszó</Text>
+      <Text style={styles.label}>Jelszó</Text>
       <TextInput
         value={password}
         onChangeText={setPassword}
@@ -55,7 +45,7 @@ export default function Register() {
         style={styles.input}
       />
 
-      <Text>Jelszó megerősítése</Text>
+      <Text style={styles.label}>Jelszó megerősítése</Text>
       <TextInput
         value={confirmPassword}
         onChangeText={setConfirmPassword}
@@ -63,23 +53,37 @@ export default function Register() {
         style={styles.input}
       />
 
-      <Button title="Regisztráció" onPress={register} />
-      
-      <Button 
-        title="Már van fiókom" 
-        onPress={() => router.push("/login")} 
-        color="gray" 
-      />
+      <View style={styles.buttonContainer}>
+        <Button title="Regisztráció" onPress={register} color="#2196F3" />
+        
+        {/* Ez az új gomb a navigációhoz */}
+        <Button 
+          title="Már van fiókom? Bejelentkezés" 
+          onPress={() => router.push("/login")} 
+          color="#607D8B"
+        />
+      </View>
     </View>
   );
 }
 
-const styles = {
+const styles = StyleSheet.create({
+  container: {
+    padding: 40,
+    marginTop: 50,
+  },
+  label: {
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
     padding: 10,
     marginBottom: 20,
     borderRadius: 5
+  },
+  buttonContainer: {
+    gap: 15, // Térköz a gombok között
   }
-};
+});

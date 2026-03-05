@@ -15,7 +15,9 @@ export default function Home() {
       Alert.alert("Kijelentkezve", "Sikeresen kijelentkeztél.");
       
       // Visszairányítás a login oldalra
-      router.replace("./login");
+
+      router.replace("/login");
+
     } catch (error: any) {
       Alert.alert("Hiba", "Nem sikerült a kijelentkezés.");
     }
