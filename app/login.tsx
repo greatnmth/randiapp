@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
-import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Button, StyleSheet, Text, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../firebaseConfig";
 
 export default function Login() {
@@ -36,7 +37,7 @@ export default function Login() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Bejelentkezés</Text>
 
       <Text>Email</Text>
@@ -58,7 +59,7 @@ export default function Login() {
         placeholder="******"
       />
 
-      <View style={{ gap: 10 }}>
+      <SafeAreaView style={{ gap: 10 }}>
         <Button title="Belépés" onPress={handleLogin} color="#2196F3" />
         
         <Button 
@@ -66,8 +67,8 @@ export default function Login() {
           onPress={() => router.push("/register")} 
           color="#607D8B"
         />
-      </View>
-    </View>
+      </SafeAreaView>
+    </SafeAreaView>
   );
 }
 

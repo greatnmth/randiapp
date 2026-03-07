@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { Alert, Button, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../firebaseConfig";
 
 export default function Home() {
@@ -24,7 +25,7 @@ export default function Home() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.welcome}>Üdvözlünk a főoldalon!</Text>
       
       {user ? (
@@ -36,14 +37,14 @@ export default function Home() {
         <Text>Nincs bejelentkezett felhasználó.</Text>
       )}
 
-      <View style={{ marginTop: 30, width: '100%' }}>
+      <SafeAreaView style={{ marginTop: 30, width: '100%' }}>
         <Button 
           title="Kijelentkezés" 
           onPress={handleLogout} 
           color="#f44336" 
         />
-      </View>
-    </View>
+      </SafeAreaView>
+    </SafeAreaView>
   );
 }
 

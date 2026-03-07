@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
-import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Button, StyleSheet, Text, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../firebaseConfig";
 
 export default function Register() {
@@ -28,7 +29,7 @@ export default function Register() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.label}>Email</Text>
       <TextInput
         value={email}
@@ -53,17 +54,17 @@ export default function Register() {
         style={styles.input}
       />
 
-      <View style={styles.buttonContainer}>
+      <SafeAreaView style={styles.buttonContainer}>
         <Button title="Regisztráció" onPress={register} color="#2196F3" />
         
         {/* Ez az új gomb a navigációhoz */}
         <Button 
-          title="Már van fiókom? Bejelentkezés" 
+          title="Van már fiókod?  Bejelentkezés" 
           onPress={() => router.push("/login")} 
           color="#607D8B"
         />
-      </View>
-    </View>
+      </SafeAreaView>
+    </SafeAreaView>
   );
 }
 
