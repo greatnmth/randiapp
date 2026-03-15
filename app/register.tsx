@@ -56,8 +56,8 @@ export default function Register() {
         keyboardShouldPersistTaps="handled" // Így a gombra kattintás azonnal lefut
       >
         <View style={styles.innerContainer}>
-          <Text style={styles.title}>Csatlakozz!</Text>
-          <Text style={styles.subtitle}>Kezdd el a kalandot még ma.</Text>
+          <Text style={styles.title}>Regisztráció:</Text>
+          <Text style={styles.subtitle}>Ismerkedj még ma!</Text>
 
           <View style={styles.inputContainer}>
             <TextInput

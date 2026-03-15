@@ -49,7 +49,7 @@ export default function Login() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.inner}>
         <View style={styles.header}>
           <Text style={styles.logo}>❤️</Text>
-          <Text style={styles.title}>Üdv újra!</Text>
+          <Text style={styles.title}>Bejelentkezés:</Text>
         </View>
 
         <View style={styles.inputContainer}>

@@ -1,4 +1,6 @@
+import { Ionicons } from '@expo/vector-icons'; // Expo alapból tartalmazza
 import { Picker } from "@react-native-picker/picker";
+import * as ImagePicker from 'expo-image-picker'; // Fontos import!
 import { useRouter } from "expo-router";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
@@ -6,6 +8,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -18,155 +21,156 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { auth, db } from "../firebaseConfig";
 
-// Definíció a TypeScript számára
-interface UserProfile {
-  uid: string;
-  fullName: string;
-  age: number;
-  gender: 'male' | 'female' | 'other';
-  interest: 'male' | 'female' | 'both';
-  profileCompleted: boolean;
-  createdAt: Date;
-}
-
 export default function Onboarding() {
   const [fullName, setFullName] = useState<string>("");
   const [age, setAge] = useState<string>("");
   const [gender, setGender] = useState<'male' | 'female' | 'other'>("male");
   const [interest, setInterest] = useState<'male' | 'female' | 'both'>("female");
+  const [image, setImage] = useState<string | null>(null); // Profilkép állapota
   const [loading, setLoading] = useState<boolean>(false);
   
   const router = useRouter();
 
-  // Ellenőrizzük, hogy van-e bejelentkezett felhasználó, amikor az oldal betölt
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        router.replace("/login");
-      }
+      if (!user) router.replace("/login");
     });
     return unsubscribe;
   }, []);
 
+  const pickImage = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
   const saveProfile = async () => {
     const user = auth.currentUser;
+    if (!user) return;
 
-    // 1. Biztonsági ellenőrzés
-    if (!user) {
-      Alert.alert("Hiba", "Nem vagy bejelentkezve!");
-      return;
-    }
-
-    // 2. Adat validáció
-    if (!fullName.trim() || !age.trim()) {
-      Alert.alert("Hiba", "Kérlek, tölts ki minden mezőt!");
-      return;
-    }
-
-    const ageNum = parseInt(age);
-    if (isNaN(ageNum) || ageNum < 18) {
-      Alert.alert("Hiba", "Érvényes életkort adj meg (min. 18 év)!");
+    if (!fullName.trim() || !age.trim() || !image) {
+      Alert.alert("Hoppá!", "Kérlek, tölts ki mindent és válassz egy profilképet is!");
       return;
     }
 
     try {
       setLoading(true);
-
-      const profileData: UserProfile = {
+      // Itt most a 'image' változóban a helyi URI van. 
+      // Ha lesz Storage-od, ide jön a feltöltési logika!
+      await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         fullName: fullName.trim(),
-        age: ageNum,
+        age: parseInt(age),
         gender,
         interest,
+        profileImageUrl: image, // Egyelőre a helyi URI-t mentjük tesztnek
         profileCompleted: true,
         createdAt: new Date(),
-      };
+      });
 
-      // Mentés Firestore-ba
-      await setDoc(doc(db, "users", user.uid), profileData);
-
-      setLoading(false);
-      Alert.alert("Siker!", "Profilod elkészült.");
       router.replace("/home"); 
     } catch (error: any) {
+      Alert.alert("Hiba", error.message);
+    } finally {
       setLoading(false);
-      // Ha itt "Missing permissions" hibát kapsz, ellenőrizd a Firebase Rules-t!
-      Alert.alert("Hiba", "Nem sikerült a mentés: " + error.message);
     }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === "ios" ? "padding" : "height"} 
-        style={{ flex: 1 }}
-      >
-        <ScrollView contentContainerStyle={styles.container}>
-          <Text style={styles.title}>Pár adat rólad...</Text>
-          <Text style={styles.subtitle}>Ezeket az adatokat fogják látni a többiek.</Text>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
           
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Hogy hívnak?</Text>
-            <TextInput 
-              value={fullName} 
-              onChangeText={setFullName} 
-              style={styles.input} 
-              placeholder="Pl. Kovács Béla"
-              placeholderTextColor="#999"
-            />
+          <View style={styles.header}>
+            <Text style={styles.title}>Kezdjük el! ✨</Text>
+            <Text style={styles.subtitle}>Mesélj magadról egy kicsit, hogy megtaláljuk a párod.</Text>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Hány éves vagy?</Text>
-            <TextInput 
-              value={age} 
-              onChangeText={setAge} 
-              keyboardType="numeric" 
-              style={styles.input} 
-              placeholder="25"
-              placeholderTextColor="#999"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Te vagy:</Text>
-            <View style={styles.pickerContainer}>
-              <Picker
-                selectedValue={gender}
-                onValueChange={(itemValue) => setGender(itemValue)}
-              >
-                <Picker.Item label="Férfi" value="male" />
-                <Picker.Item label="Nő" value="female" />
-                <Picker.Item label="Egyéb" value="other" />
-              </Picker>
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Ki érdekel?</Text>
-            <View style={styles.pickerContainer}>
-              <Picker
-                selectedValue={interest}
-                onValueChange={(itemValue) => setInterest(itemValue)}
-              >
-                <Picker.Item label="Nők" value="female" />
-                <Picker.Item label="Férfiak" value="male" />
-                <Picker.Item label="Mindenki" value="both" />
-              </Picker>
-            </View>
-          </View>
-
-          <TouchableOpacity 
-            style={[styles.mainButton, loading && styles.buttonDisabled]} 
-            onPress={saveProfile}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
+          {/* PROFILKÉP SZEKCIÓ */}
+          <TouchableOpacity style={styles.imagePickerContainer} onPress={pickImage}>
+            {image ? (
+              <Image source={{ uri: image }} style={styles.profileImage} />
             ) : (
-              <Text style={styles.mainButtonText}>REGISZTRÁCIÓ BEFEJEZÉSE</Text>
+              <View style={styles.imagePlaceholder}>
+                <Ionicons name="camera" size={40} color="#ff4757" />
+                <Text style={styles.imagePlaceholderText}>Fotó hozzáadása</Text>
+              </View>
             )}
+            <View style={styles.plusIcon}>
+              <Ionicons name="add" size={20} color="#fff" />
+            </View>
           </TouchableOpacity>
+
+          <View style={styles.form}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>TELJES NÉV</Text>
+              <TextInput 
+                value={fullName} 
+                onChangeText={setFullName} 
+                style={styles.input} 
+                placeholder="Pl. Nagy Éva"
+                placeholderTextColor="#a4b0be"
+              />
+            </View>
+
+            <View style={styles.row}>
+                <View style={[styles.inputGroup, { flex: 1, marginRight: 10 }]}>
+                    <Text style={styles.label}>KOR</Text>
+                    <TextInput 
+                        value={age} 
+                        onChangeText={setAge} 
+                        keyboardType="numeric" 
+                        style={styles.input} 
+                        placeholder="22"
+                    />
+                </View>
+
+                <View style={[styles.inputGroup, { flex: 2 }]}>
+                    <Text style={styles.label}>TE VAGY</Text>
+                    <View style={styles.pickerWrapper}>
+                        <Picker
+                            selectedValue={gender}
+                            onValueChange={(v) => setGender(v)}
+                            style={styles.picker}
+                        >
+                            <Picker.Item label="Férfi" value="male" />
+                            <Picker.Item label="Nő" value="female" />
+                        </Picker>
+                    </View>
+                </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>KI ÉRDEKEL?</Text>
+              <View style={styles.pickerWrapper}>
+                <Picker
+                  selectedValue={interest}
+                  onValueChange={(v) => setInterest(v)}
+                  style={styles.picker}
+                >
+                  <Picker.Item label="Nők" value="female" />
+                  <Picker.Item label="Férfiak" value="male" />
+                  <Picker.Item label="Mindenki" value="both" />
+                </Picker>
+              </View>
+            </View>
+
+            <TouchableOpacity 
+              style={[styles.mainButton, loading && styles.buttonDisabled]} 
+              onPress={saveProfile}
+              disabled={loading}
+            >
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.mainButtonText}>KÉSZ VAGYOK!</Text>}
+            </TouchableOpacity>
+          </View>
+          
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -174,41 +178,87 @@ export default function Onboarding() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
-  container: { padding: 30, paddingBottom: 50 },
-  title: { fontSize: 28, fontWeight: "800", color: '#2f3542', textAlign: "center" },
-  subtitle: { fontSize: 14, color: '#747d8c', textAlign: 'center', marginBottom: 30, marginTop: 5 },
+  safeArea: { flex: 1, backgroundColor: '#f8f9fa' },
+  container: { padding: 25 },
+  header: { marginBottom: 30, alignItems: 'center' },
+  title: { fontSize: 32, fontWeight: "900", color: '#2d3436' },
+  subtitle: { fontSize: 15, color: '#636e72', textAlign: 'center', marginTop: 8 },
+  
+  imagePickerContainer: {
+    alignSelf: 'center',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: '#fff',
+    marginBottom: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 10,
+    position: 'relative',
+    borderWidth: 4,
+    borderColor: '#fff'
+  },
+  profileImage: { width: '100%', height: '100%', borderRadius: 70 },
+  imagePlaceholder: { alignItems: 'center' },
+  imagePlaceholderText: { fontSize: 12, color: '#ff4757', fontWeight: 'bold', marginTop: 5 },
+  plusIcon: {
+    position: 'absolute',
+    bottom: 5,
+    right: 5,
+    backgroundColor: '#ff4757',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#fff'
+  },
+
+  form: { width: '100%' },
+  row: { flexDirection: 'row', width: '100%' },
   inputGroup: { marginBottom: 20 },
-  label: { fontWeight: '700', color: '#57606f', marginBottom: 8, marginLeft: 4 },
+  label: { fontSize: 12, fontWeight: '800', color: '#a4b0be', marginBottom: 8, marginLeft: 5 },
   input: { 
-    backgroundColor: '#f1f2f6', 
-    padding: 15, 
-    borderRadius: 15, 
+    backgroundColor: '#fff', 
+    padding: 16, 
+    borderRadius: 18, 
     fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#e1e2e6'
+    color: '#2d3436',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2
   },
-  pickerContainer: { 
-    backgroundColor: '#f1f2f6', 
-    borderRadius: 15, 
-    borderWidth: 1, 
-    borderColor: '#e1e2e6',
-    overflow: 'hidden'
+  pickerWrapper: {
+    backgroundColor: '#fff',
+    borderRadius: 18,
+    overflow: 'hidden',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2
   },
+  picker: { height: 55 },
+  
   mainButton: {
     backgroundColor: '#ff4757',
-    padding: 18,
-    borderRadius: 15,
+    padding: 20,
+    borderRadius: 20,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 15,
     shadowColor: "#ff4757",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
   },
-  buttonDisabled: {
-    backgroundColor: '#ff949c',
-  },
-  mainButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
+  buttonDisabled: { backgroundColor: '#fab1a0' },
+  mainButtonText: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: 1 },
 });
