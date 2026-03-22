@@ -16,6 +16,12 @@ export const Colors = {
     icon: '#687076',
     tabIconDefault: '#687076',
     tabIconSelected: tintColorLight,
+    // A TE SZÍNEID:
+    primary: '#ff4757', 
+    secondary: '#2f3542',
+    gray: '#747d8c',
+    lightGray: '#f1f2f6',
+    muted: '#57606f',
   },
   dark: {
     text: '#ECEDEE',
@@ -24,6 +30,12 @@ export const Colors = {
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
+    // A TE SZÍNEID SÖTÉT MÓDBAN (példa):
+    primary: '#ff4757', 
+    secondary: '#ffffff',
+    gray: '#9BA1A6',
+    lightGray: '#25282a',
+    muted: '#ECEDEE',
   },
 };
 

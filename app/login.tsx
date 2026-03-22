@@ -5,19 +5,26 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView, Platform,
-  StyleSheet, Text, TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
   TouchableOpacity,
-  View
+  View,
+  useColorScheme
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getGlobalStyles } from "../constants/GlobalStyles";
 import { auth, db } from "../firebaseConfig";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  
   const router = useRouter();
+  const theme = useColorScheme() ?? 'light';
+  const styles = getGlobalStyles(theme);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -28,8 +35,6 @@ export default function Login() {
     try {
       setLoading(true);
       const userCred = await signInWithEmailAndPassword(auth, email, password);
-      
-      // Ellenőrizzük, hogy kész-e a profilja a Firestore-ban
       const docSnap = await getDoc(doc(db, "users", userCred.user.uid));
 
       setLoading(false);
@@ -46,7 +51,10 @@ export default function Login() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.inner}>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"} 
+        style={styles.innerContainer}
+      >
         <View style={styles.header}>
           <Text style={styles.logo}>❤️</Text>
           <Text style={styles.title}>Bejelentkezés:</Text>
@@ -55,6 +63,7 @@ export default function Login() {
         <View style={styles.inputContainer}>
           <TextInput
             placeholder="Email"
+            placeholderTextColor="#999"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -62,6 +71,7 @@ export default function Login() {
           />
           <TextInput
             placeholder="Jelszó"
+            placeholderTextColor="#999"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -70,32 +80,23 @@ export default function Login() {
         </View>
 
         <TouchableOpacity 
-          style={[styles.loginButton, loading && { opacity: 0.7 }]} 
+          style={[styles.secondaryButton, loading && { opacity: 0.7 }]} 
           onPress={handleLogin}
           disabled={loading}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>BEJELENTKEZÉS</Text>}
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>BEJELENTKEZÉS</Text>
+          )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.push("/register")} style={styles.footerLink}>
-          <Text style={styles.linkText}>Még nincs fiókod? <Text style={styles.linkBold}>Regisztrálj</Text></Text>
+        <TouchableOpacity onPress={() => router.push("/register")} style={styles.linkButton}>
+          <Text style={styles.linkText}>
+            Még nincs fiókod? <Text style={styles.linkBold}>Regisztrálj</Text>
+          </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  inner: { flex: 1, padding: 30, justifyContent: 'center' },
-  header: { alignItems: 'center', marginBottom: 40 },
-  logo: { fontSize: 50, marginBottom: 10 },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#2f3542' },
-  inputContainer: { gap: 15, marginBottom: 25 },
-  input: { backgroundColor: '#f1f2f6', padding: 18, borderRadius: 15, fontSize: 16 },
-  loginButton: { backgroundColor: '#2f3542', padding: 18, borderRadius: 15, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  footerLink: { marginTop: 30, alignItems: 'center' },
-  linkText: { color: '#747d8c' },
-  linkBold: { color: '#ff4757', fontWeight: 'bold' }
-});
