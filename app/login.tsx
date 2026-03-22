@@ -3,10 +3,10 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -50,17 +50,25 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === "ios" ? "padding" : "height"} 
-        style={styles.innerContainer}
+  <SafeAreaView style={styles.container}>
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === "ios" ? "padding" : "height"} 
+      style={{ flex: 1 }}
+    >
+      <ScrollView 
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
+        bounces={false} // Megakadályozza a felesleges rugózást iOS-en
       >
-        <View style={styles.header}>
-          <Text style={styles.logo}>❤️</Text>
-          <Text style={styles.title}>Bejelentkezés:</Text>
-        </View>
+        {/* Ez az extra View váltja ki a justifyContent-et stabil módon */}
+        <View style={[styles.innerContainer, { justifyContent: 'center' }]}>
+          
+          <View style={styles.header}>
+            <Text style={styles.logo}>❤️</Text>
+            <Text style={styles.title}>Bejelentkezés:</Text>
+          </View>
 
-        <View style={styles.inputContainer}>
+          <View style={styles.inputContainer}>
           <TextInput
             placeholder="Email"
             placeholderTextColor="#999"
@@ -79,24 +87,18 @@ export default function Login() {
           />
         </View>
 
-        <TouchableOpacity 
-          style={[styles.secondaryButton, loading && { opacity: 0.7 }]} 
-          onPress={handleLogin}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
+      
+          <TouchableOpacity style={styles.secondaryButton} onPress={handleLogin}>
             <Text style={styles.buttonText}>BEJELENTKEZÉS</Text>
-          )}
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.push("/register")} style={styles.linkButton}>
-          <Text style={styles.linkText}>
-            Még nincs fiókod? <Text style={styles.linkBold}>Regisztrálj</Text>
-          </Text>
-        </TouchableOpacity>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
-}
+          <TouchableOpacity onPress={() => router.push("/register")} style={styles.linkButton}>
+            <Text style={styles.linkText}>Még nincs fiókod? Regisztrálj</Text>
+          </TouchableOpacity>
+
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  </SafeAreaView>
+);
+};

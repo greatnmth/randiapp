@@ -11,7 +11,16 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     scrollContainer: { flexGrow: 1 },
-    innerContainer: { padding: 30, flex: 1, justifyContent: 'center' },
+    innerContainer: { paddingHorizontal: 30,
+    paddingVertical: 50, // Fix padding alul-felül a biztonság kedvéért
+    flex: 1,
+    justifyContent: 'center', // Itt már maradhat, mert a ScrollView védi
+
+    },
+    contentWrapper: {
+      flex: 1,
+      justifyContent: 'center', // Itt már biztonságosabb, ha nem a fő konténeren van
+    },
     
     // Header & Logo
     header: { alignItems: 'center', marginBottom: 40 },
