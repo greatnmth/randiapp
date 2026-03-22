@@ -14,7 +14,7 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
     innerContainer: { paddingHorizontal: 30,
     paddingVertical: 50, // Fix padding alul-felül a biztonság kedvéért
     flex: 1,
-    justifyContent: 'center', // Itt már maradhat, mert a ScrollView védi
+
 
     },
     contentWrapper: {
