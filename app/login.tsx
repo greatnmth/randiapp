@@ -93,7 +93,9 @@ export default function Login() {
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => router.push("/register")} style={styles.linkButton}>
-            <Text style={styles.linkText}>Még nincs fiókod? Regisztrálj</Text>
+            <Text style={styles.linkText}>
+            Még nincs fiókod? <Text style={styles.linkBold}>Regisztrálj!</Text>
+            </Text>
           </TouchableOpacity>
 
         </View>
