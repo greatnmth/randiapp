@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useState } from "react";
@@ -50,6 +50,9 @@ export default function Login() {
   };
 
   return (
+    <>
+  <Stack.Screen options={{ headerShown: false }} />
+
   <SafeAreaView style={styles.container}>
     <KeyboardAvoidingView 
       behavior={Platform.OS === "ios" ? "padding" : "height"} 
@@ -58,9 +61,9 @@ export default function Login() {
       <ScrollView 
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
-        bounces={false} // Megakadályozza a felesleges rugózást iOS-en
+        bounces={false} 
       >
-        {/* Ez az extra View váltja ki a justifyContent-et stabil módon */}
+        
         <View style={[styles.innerContainer, { justifyContent: 'center' }]}>
           
           <View style={styles.header}>
@@ -102,5 +105,6 @@ export default function Login() {
       </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>
+  </>
 );
 };

@@ -1,5 +1,6 @@
-import { Tabs } from 'expo-router';
+import { Stack, Tabs } from 'expo-router';
 import React from 'react';
+
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -10,6 +11,13 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
 
   return (
+    <>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen options={{ title: 'Belépés', headerTitleAlign: 'center' }} />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
+    </Stack>
+    
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
@@ -25,5 +33,6 @@ export default function TabLayout() {
       />
       
     </Tabs>
+    </>
   );
 }

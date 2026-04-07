@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
@@ -61,6 +61,9 @@ export default function Home() {
   }
 
   return (
+      <>
+  <Stack.Screen options={{ headerShown: false }} />
+
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Profilom</Text>
@@ -106,6 +109,7 @@ export default function Home() {
         <Text style={styles.placeholderText}>Itt fognak megjelenni majd a matcheid!</Text>
       </View>
     </SafeAreaView>
+    </>
   );
 }
 
