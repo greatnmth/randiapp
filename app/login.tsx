@@ -67,7 +67,7 @@ export default function Login() {
         <View style={[styles.innerContainer, { justifyContent: 'center' }]}>
           
           <View style={styles.header}>
-            <Text style={styles.logo}>❤️</Text>
+            
             <Text style={styles.title}>Bejelentkezés:</Text>
           </View>
 

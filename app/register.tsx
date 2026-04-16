@@ -62,7 +62,7 @@ export default function Register() {
         >
           <View style={styles.innerContainer}>
             <Text style={styles.title}>Regisztráció:</Text>
-            <Text style={styles.subtitle}>Ismerkedj még ma!</Text>
+      
 
             <View style={styles.inputContainer}>
               <TextInput

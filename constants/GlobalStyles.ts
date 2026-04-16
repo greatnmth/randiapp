@@ -101,11 +101,15 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
     logo: { fontSize: 50, marginBottom: 10 },
     
     title: { 
+      
       fontSize: 32, 
       fontWeight: '800', 
+      marginBottom: 70,
+      
+      
       color: theme === 'light' ? activeSecondary : colors.text 
     },
-    subtitle: { fontSize: 16, color: activeGray, marginBottom: 30 },
+    subtitle: { fontSize: 16, color: activeGray, marginBottom: 70 },
 
     // Inputok
     inputContainer: { gap: 15, marginBottom: 25 },
