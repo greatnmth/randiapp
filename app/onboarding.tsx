@@ -58,8 +58,8 @@ const pickImage = async () => {
     allowsEditing: true,
     aspect: [1, 1],
     quality: 0.7,
-    allowsMultipleSelection: true, // Engedélyezzük a többszörös választást
-    selectionLimit: 8 - images.length, // Csak annyit engedjen, amennyi még belefér
+    allowsMultipleSelection: false, 
+    selectionLimit: 8 - images.length, 
   });
 
   if (!result.canceled) {
@@ -89,7 +89,7 @@ const removeImage = (index: number) => {
         age: parseInt(age),
         gender,
         interest,
-        profileImageUrl: image,
+        profileImageUrl: images,
         profileCompleted: true,
         createdAt: new Date(),
       });
