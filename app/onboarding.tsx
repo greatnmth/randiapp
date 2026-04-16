@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons'; // Expo alapból tartalmazza
+import { Ionicons } from '@expo/vector-icons';
 import { Picker } from "@react-native-picker/picker";
-import * as ImagePicker from 'expo-image-picker'; // Fontos import!
-import { useRouter } from "expo-router";
+import * as ImagePicker from 'expo-image-picker';
+import { Stack, useRouter } from "expo-router";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
@@ -12,13 +12,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
+  useColorScheme
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getGlobalStyles } from "../constants/GlobalStyles"; // Ellenőrizd az elérési utat!
 import { auth, db } from "../firebaseConfig";
 
 export default function Onboarding() {
@@ -26,10 +28,14 @@ export default function Onboarding() {
   const [age, setAge] = useState<string>("");
   const [gender, setGender] = useState<'male' | 'female' | 'other'>("male");
   const [interest, setInterest] = useState<'male' | 'female' | 'both'>("female");
-  const [image, setImage] = useState<string | null>(null); // Profilkép állapota
+  const [image, setImage] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   
   const router = useRouter();
+  
+  // Dinamikus stílusok lekérése a rendszer témája alapján
+  const theme = useColorScheme() ?? 'light';
+  const styles = getGlobalStyles(theme);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -40,7 +46,7 @@ export default function Onboarding() {
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
@@ -62,15 +68,13 @@ export default function Onboarding() {
 
     try {
       setLoading(true);
-      // Itt most a 'image' változóban a helyi URI van. 
-      // Ha lesz Storage-od, ide jön a feltöltési logika!
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         fullName: fullName.trim(),
         age: parseInt(age),
         gender,
         interest,
-        profileImageUrl: image, // Egyelőre a helyi URI-t mentjük tesztnek
+        profileImageUrl: image,
         profileCompleted: true,
         createdAt: new Date(),
       });
@@ -84,9 +88,18 @@ export default function Onboarding() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"} 
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+      >
+        <ScrollView 
+          contentContainerStyle={[styles.innerContainer, { flexGrow: 1 }]} 
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
           
           <View style={styles.header}>
             <Text style={styles.title}>Kezdjük el! ✨</Text>
@@ -96,32 +109,38 @@ export default function Onboarding() {
           {/* PROFILKÉP SZEKCIÓ */}
           <TouchableOpacity style={styles.imagePickerContainer} onPress={pickImage}>
             {image ? (
-              <Image source={{ uri: image }} style={styles.profileImage} />
+              <Image source={{ uri: image }} style={{ width: '100%', height: '100%', borderRadius: 70 }} />
             ) : (
-              <View style={styles.imagePlaceholder}>
+              <View style={{ alignItems: 'center' }}>
                 <Ionicons name="camera" size={40} color="#ff4757" />
-                <Text style={styles.imagePlaceholderText}>Fotó hozzáadása</Text>
+                <Text style={{ fontSize: 12, color: '#ff4757', fontWeight: 'bold', marginTop: 5 }}>
+                  Fotó hozzáadása
+                </Text>
               </View>
             )}
-            <View style={styles.plusIcon}>
+            <View style={{
+                position: 'absolute', bottom: 5, right: 5, backgroundColor: '#ff4757',
+                width: 30, height: 30, borderRadius: 15, justifyContent: 'center',
+                alignItems: 'center', borderWidth: 3, borderColor: theme === 'light' ? '#fff' : '#25282a'
+            }}>
               <Ionicons name="add" size={20} color="#fff" />
             </View>
           </TouchableOpacity>
 
-          <View style={styles.form}>
-            <View style={styles.inputGroup}>
+          <View style={styles.inputContainer}>
+            <View>
               <Text style={styles.label}>TELJES NÉV</Text>
               <TextInput 
                 value={fullName} 
                 onChangeText={setFullName} 
                 style={styles.input} 
                 placeholder="Pl. Nagy Éva"
-                placeholderTextColor="#a4b0be"
+                placeholderTextColor={theme === 'light' ? '#a4b0be' : '#747d8c'}
               />
             </View>
 
-            <View style={styles.row}>
-                <View style={[styles.inputGroup, { flex: 1, marginRight: 10 }]}>
+            <View style={{ flexDirection: 'row' }}>
+                <View style={{ flex: 1, marginRight: 10 }}>
                     <Text style={styles.label}>KOR</Text>
                     <TextInput 
                         value={age} 
@@ -129,16 +148,22 @@ export default function Onboarding() {
                         keyboardType="numeric" 
                         style={styles.input} 
                         placeholder="22"
+                        placeholderTextColor={theme === 'light' ? '#a4b0be' : '#747d8c'}
                     />
                 </View>
 
-                <View style={[styles.inputGroup, { flex: 2 }]}>
+                <View style={{ flex: 2 }}>
                     <Text style={styles.label}>TE VAGY</Text>
-                    <View style={styles.pickerWrapper}>
+                    <View style={{ 
+                        backgroundColor: styles.input.backgroundColor, 
+                        borderRadius: 15, 
+                        overflow: 'hidden' 
+                    }}>
                         <Picker
                             selectedValue={gender}
                             onValueChange={(v) => setGender(v)}
-                            style={styles.picker}
+                            style={{ height: 55, color: styles.input.color }}
+                            dropdownIconColor={styles.input.color as string}
                         >
                             <Picker.Item label="Férfi" value="male" />
                             <Picker.Item label="Nő" value="female" />
@@ -147,13 +172,18 @@ export default function Onboarding() {
                 </View>
             </View>
 
-            <View style={styles.inputGroup}>
+            <View>
               <Text style={styles.label}>KI ÉRDEKEL?</Text>
-              <View style={styles.pickerWrapper}>
+              <View style={{ 
+                  backgroundColor: styles.input.backgroundColor, 
+                  borderRadius: 15, 
+                  overflow: 'hidden' 
+              }}>
                 <Picker
                   selectedValue={interest}
                   onValueChange={(v) => setInterest(v)}
-                  style={styles.picker}
+                  style={{ height: 55, color: styles.input.color }}
+                  dropdownIconColor={styles.input.color as string}
                 >
                   <Picker.Item label="Nők" value="female" />
                   <Picker.Item label="Férfiak" value="male" />
@@ -163,11 +193,15 @@ export default function Onboarding() {
             </View>
 
             <TouchableOpacity 
-              style={[styles.mainButton, loading && styles.buttonDisabled]} 
+              style={[styles.mainButton, loading && { opacity: 0.6 }]} 
               onPress={saveProfile}
               disabled={loading}
             >
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.mainButtonText}>KÉSZ VAGYOK!</Text>}
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.buttonText}>KÉSZ VAGYOK!</Text>
+              )}
             </TouchableOpacity>
           </View>
           
@@ -176,89 +210,3 @@ export default function Onboarding() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#f8f9fa' },
-  container: { padding: 25 },
-  header: { marginBottom: 30, alignItems: 'center' },
-  title: { fontSize: 32, fontWeight: "900", color: '#2d3436' },
-  subtitle: { fontSize: 15, color: '#636e72', textAlign: 'center', marginTop: 8 },
-  
-  imagePickerContainer: {
-    alignSelf: 'center',
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: '#fff',
-    marginBottom: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 15,
-    elevation: 10,
-    position: 'relative',
-    borderWidth: 4,
-    borderColor: '#fff'
-  },
-  profileImage: { width: '100%', height: '100%', borderRadius: 70 },
-  imagePlaceholder: { alignItems: 'center' },
-  imagePlaceholderText: { fontSize: 12, color: '#ff4757', fontWeight: 'bold', marginTop: 5 },
-  plusIcon: {
-    position: 'absolute',
-    bottom: 5,
-    right: 5,
-    backgroundColor: '#ff4757',
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: '#fff'
-  },
-
-  form: { width: '100%' },
-  row: { flexDirection: 'row', width: '100%' },
-  inputGroup: { marginBottom: 20 },
-  label: { fontSize: 12, fontWeight: '800', color: '#a4b0be', marginBottom: 8, marginLeft: 5 },
-  input: { 
-    backgroundColor: '#fff', 
-    padding: 16, 
-    borderRadius: 18, 
-    fontSize: 16,
-    color: '#2d3436',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2
-  },
-  pickerWrapper: {
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    overflow: 'hidden',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2
-  },
-  picker: { height: 55 },
-  
-  mainButton: {
-    backgroundColor: '#ff4757',
-    padding: 20,
-    borderRadius: 20,
-    alignItems: 'center',
-    marginTop: 15,
-    shadowColor: "#ff4757",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  buttonDisabled: { backgroundColor: '#fab1a0' },
-  mainButtonText: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: 1 },
-});

@@ -11,15 +11,35 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     scrollContainer: { flexGrow: 1 },
-    innerContainer: { paddingHorizontal: 30,
-    paddingVertical: 50, // Fix padding alul-felül a biztonság kedvéért
-    flex: 1,
-
-
-    },
+    innerContainer: { 
+      paddingHorizontal: 30,
+      paddingTop: 50, 
+      paddingBottom: 100, 
+      flexGrow: 1,
+},
     contentWrapper: {
       flex: 1,
       justifyContent: 'center', // Itt már biztonságosabb, ha nem a fő konténeren van
+    },
+    
+    imagePickerContainer: {
+      alignSelf: 'center',
+      width: 140,
+      height: 140,
+      borderRadius: 70,
+      backgroundColor: activeInputBg,
+      marginBottom: 40,
+      justifyContent: 'center',
+      alignItems: 'center',
+      position: 'relative',
+    },
+    label: {
+      fontSize: 12,
+      fontWeight: '800',
+      color: activeGray,
+      marginBottom: 8,
+      marginLeft: 5,
+      textTransform: 'uppercase'
     },
     
     // Header & Logo
