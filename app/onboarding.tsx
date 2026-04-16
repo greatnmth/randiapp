@@ -44,27 +44,42 @@ export default function Onboarding() {
     return unsubscribe;
   }, []);
 
-  const pickImage = async () => {
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
+  // Állapot módosítása tömbre
+const [images, setImages] = useState<string[]>([]); 
 
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-    }
-  };
+const pickImage = async () => {
+  if (images.length >= 8) {
+    Alert.alert("Hoppá", "Maximum 8 képet tölthetsz fel!");
+    return;
+  }
+
+  let result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 0.7,
+    allowsMultipleSelection: true, // Engedélyezzük a többszörös választást
+    selectionLimit: 8 - images.length, // Csak annyit engedjen, amennyi még belefér
+  });
+
+  if (!result.canceled) {
+    const newUris = result.assets.map(asset => asset.uri);
+    setImages(prev => [...prev, ...newUris].slice(0, 8)); // Összefűzzük és levágjuk 8-nál
+  }
+};
+
+const removeImage = (index: number) => {
+  setImages(prev => prev.filter((_, i) => i !== index));
+};
 
   const saveProfile = async () => {
     const user = auth.currentUser;
     if (!user) return;
 
-    if (!fullName.trim() || !age.trim() || !image) {
-      Alert.alert("Hoppá!", "Kérlek, tölts ki mindent és válassz egy profilképet is!");
-      return;
-    }
+    if (!fullName.trim() || !age.trim() || images.length === 0) {
+  Alert.alert("Hoppá!", "Kérlek, tölts ki mindent és tölts fel legalább egy képet!");
+  return;
+}
 
     try {
       setLoading(true);
@@ -107,25 +122,28 @@ export default function Onboarding() {
           </View>
 
           {/* PROFILKÉP SZEKCIÓ */}
-          <TouchableOpacity style={styles.imagePickerContainer} onPress={pickImage}>
-            {image ? (
-              <Image source={{ uri: image }} style={{ width: '100%', height: '100%', borderRadius: 70 }} />
-            ) : (
-              <View style={{ alignItems: 'center' }}>
-                <Ionicons name="camera" size={40} color="#ff4757" />
-                <Text style={{ fontSize: 12, color: '#ff4757', fontWeight: 'bold', marginTop: 5 }}>
-                  Fotó hozzáadása
-                </Text>
-              </View>
-            )}
-            <View style={{
-                position: 'absolute', bottom: 5, right: 5, backgroundColor: '#ff4757',
-                width: 30, height: 30, borderRadius: 15, justifyContent: 'center',
-                alignItems: 'center', borderWidth: 3, borderColor: theme === 'light' ? '#fff' : '#25282a'
-            }}>
-              <Ionicons name="add" size={20} color="#fff" />
+          <View style={styles.imageGrid}>
+          {/* Már kiválasztott képek megjelenítése */}
+          {images.map((uri, index) => (
+            <View key={index} style={styles.imageWrapper}>
+              <Image source={{ uri }} style={styles.gridImage} />
+              <TouchableOpacity 
+                style={styles.removeBadge} 
+                onPress={() => removeImage(index)}
+              >
+                <Ionicons name="close" size={16} color="#fff" />
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
+          ))}
+
+          {/* "Hozzáadás" gomb megjelenítése, ha 8-nál kevesebb van */}
+          {images.length < 8 && (
+            <TouchableOpacity style={styles.addImageCard} onPress={pickImage}>
+              <Ionicons name="add" size={32} color={theme === 'light' ? '#a4b0be' : '#747d8c'} />
+              <Text style={styles.addImageText}>{images.length}/8</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
           <View style={styles.inputContainer}>
             <View>
