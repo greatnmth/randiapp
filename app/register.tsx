@@ -11,11 +11,11 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  useColorScheme // Beépített hook a téma lekérdezéséhez
+  useColorScheme
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../firebaseConfig";
-// Importáljuk a külső stíluskezelőt
+
 import { getGlobalStyles } from "../constants/GlobalStyles";
 
 export default function Register() {
@@ -25,8 +25,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   
   const router = useRouter();
-  const theme = useColorScheme() ?? 'light'; // 'light' vagy 'dark'
-  const styles = getGlobalStyles(theme);    // Generáljuk a stílusokat a témához
+  const theme = useColorScheme() ?? 'light'; 
+  const styles = getGlobalStyles(theme);    
 
   const handleRegister = async () => {
     if (!email || !password || !confirmPassword) {
