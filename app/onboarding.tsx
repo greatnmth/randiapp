@@ -55,10 +55,10 @@ const pickImage = async () => {
 
   let result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
+    allowsEditing: false,
     aspect: [1, 1],
     quality: 0.7,
-    allowsMultipleSelection: false, 
+    allowsMultipleSelection: true, 
     selectionLimit: 8 - images.length, 
   });
 
