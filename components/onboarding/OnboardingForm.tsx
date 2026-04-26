@@ -67,7 +67,7 @@ export default function OnboardingForm(props: Props) {
         <TextInput
           value={fullName}
           onChangeText={setFullName}
-          placeholder="Teljes név"
+          placeholder="Keresztnév"
           style={styles.input}
         />
 
