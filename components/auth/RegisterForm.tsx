@@ -9,6 +9,7 @@ type RegisterFormProps = {
   setConfirmPassword: (value: string) => void;
   loading: boolean;
   onSubmit: () => void;
+  onNavigateLogin: () => void;
   styles: any;
 };
 export default function RegisterForm({
@@ -18,6 +19,7 @@ export default function RegisterForm({
   setPassword,
   confirmPassword,
   setConfirmPassword,
+  onNavigateLogin,
   loading,
   onSubmit,
   styles
@@ -35,6 +37,14 @@ export default function RegisterForm({
       <TouchableOpacity onPress={onSubmit} disabled={loading} style={styles.mainButton}>
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>REGISZTRÁCIÓ</Text>}
       </TouchableOpacity>
+
+      <TouchableOpacity onPress={onNavigateLogin} style={styles.linkButton}>
+        <Text style={styles.linkText}>
+          Van már fiókod? <Text style={styles.linkBold}>Jelentkezz be!</Text>
+        </Text>
+      </TouchableOpacity>
+    
     </View>
+    
   );
 }

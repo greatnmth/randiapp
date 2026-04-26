@@ -18,9 +18,10 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
       flexGrow: 1,
 },
     contentWrapper: {
-      flex: 1,
-      justifyContent: 'center', // Itt már biztonságosabb, ha nem a fő konténeren van
-    },
+  flex: 1,
+  paddingHorizontal: 20,
+  paddingTop: 20,
+},
     
     
     imagePickerContainer: {
@@ -42,18 +43,19 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
       marginLeft: 5,
       textTransform: 'uppercase'
     },
-        imageGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 10,
-      justifyContent: 'center',
-      marginBottom: 30,
-    },
+    imageGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      marginBottom: 20,
+},
     imageWrapper: {
-      width: '30%', // Körülbelül 3 kép fér el egy sorban
+      width: '32%',
       aspectRatio: 1,
-      position: 'relative',
-    },
+      marginBottom: 10,
+      position: "relative"
+},
+
     gridImage: {
       width: '100%',
       height: '100%',
@@ -101,25 +103,30 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
     logo: { fontSize: 50, marginBottom: 10 },
     
     title: { 
-      
       fontSize: 32, 
       fontWeight: '800', 
       marginBottom: 70,
-      
-      
       color: theme === 'light' ? activeSecondary : colors.text 
     },
     subtitle: { fontSize: 16, color: activeGray, marginBottom: 70 },
 
     // Inputok
-    inputContainer: { gap: 15, marginBottom: 25 },
+    inputContainer: { gap: 12, marginBottom: 10 },
     input: { 
-      backgroundColor: activeInputBg, 
-      padding: 18, 
-      borderRadius: 15, 
-      fontSize: 16,
-      color: colors.text
+       backgroundColor: "#f1f2f6",
+  padding: 16,
+  borderRadius: 12,
+  fontSize: 15,
     },
+    formCard: {
+      backgroundColor: "#fff",
+      borderRadius: 25,
+      padding: 20,
+      shadowColor: "#000",
+      shadowOpacity: 0.08,
+      shadowRadius: 20,
+      elevation: 5,
+},
 
     // Gombok (kétféle színnel)
     mainButton: { 
@@ -228,5 +235,28 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
     marginTop: 10,
     fontSize: 16,
   },
+  onboardingWrapper: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  headerBlock: {
+    marginBottom: 20,
+    },
+  progress: {
+    fontSize: 14,
+    color: "#a4b0be",
+    marginTop: 5,
+},
+onboardingContainer: {
+  paddingHorizontal: 20,
+  paddingTop: 20,
+  paddingBottom: 40,
+},
+
+onboardingHeader: {
+  marginBottom: 20,
+}
   });
 };
