@@ -19,3 +19,8 @@ export type UserProfile = {
 export const saveUserProfile = async (profile: UserProfile) => {
   await setDoc(doc(db, "users", profile.uid), profile);
 };
+
+export const getUserById = async (uid: string) => {
+  const docSnap = await getDoc(doc(db, "users", uid));
+  return docSnap.exists() ? docSnap.data() : null;
+};
