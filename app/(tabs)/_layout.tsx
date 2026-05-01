@@ -1,38 +1,12 @@
-import { Stack, Tabs } from 'expo-router';
-import React from 'react';
-
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs } from "expo-router";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <>
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen options={{ title: 'Belépés', headerTitleAlign: 'center' }} />
-      <Stack.Screen name="login" />
-      <Stack.Screen name="register" />
-    </Stack>
-    
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Regisztáció',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+    <Tabs screenOptions={{ headerShown: false }}>
+      <Tabs.Screen 
+        name="index" 
+        options={{ title: "Kezdőlap" }} 
       />
-      
     </Tabs>
-    </>
   );
 }
