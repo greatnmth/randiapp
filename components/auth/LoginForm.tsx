@@ -33,6 +33,7 @@ export default function LoginForm({
           onChangeText={setEmail}
           autoCapitalize="none"
           style={styles.input}
+          keyboardType="email-address"
         />
         <TextInput
           placeholder="Jelszó"

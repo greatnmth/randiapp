@@ -29,7 +29,7 @@ export default function RegisterForm({
       <Text style={styles.title}>Regisztráció:</Text>
 
       <View style={styles.inputContainer}>
-        <TextInput value={email} onChangeText={setEmail} style={styles.input} placeholder="Email" />
+        <TextInput value={email} onChangeText={setEmail} style={styles.input} placeholder="Email" keyboardType="email-address"/>
         <TextInput value={password} onChangeText={setPassword} secureTextEntry style={styles.input} placeholder="Jelszó" />
         <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry style={styles.input} placeholder="Megerősítés" />
       </View>
