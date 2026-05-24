@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
-    ActivityIndicator,
-    Image, ScrollView,
-    Text,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 type Props = {
@@ -22,8 +24,9 @@ export default function HomeView({
   userImages,
   onLogout,
   styles,
-  email
+  email,
 }: Props) {
+  const router = useRouter();
 
   if (loading) {
     return (
@@ -36,7 +39,16 @@ export default function HomeView({
   return (
     <>
       <View style={styles.header}>
-        <Text style={[styles.title, { fontSize: 28 }]}>Profilom</Text>
+        <TouchableOpacity
+          onPress={() => router.push("/(tabs)")}
+          style={styles.backButton}
+        >
+          <Ionicons name="arrow-back" size={24} color="#2f3542" />
+        </TouchableOpacity>
+
+        <Text style={[styles.title, { fontSize: 28, marginBottom: 0 }]}>
+          Profilom
+        </Text>
 
         <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
           <Ionicons name="log-out-outline" size={24} color="#ff4757" />
@@ -45,7 +57,6 @@ export default function HomeView({
 
       <ScrollView>
         <View style={styles.profileCard}>
-
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {userImages.length > 0 ? (
               userImages.map((uri, i) => (
@@ -58,35 +69,32 @@ export default function HomeView({
             )}
           </ScrollView>
 
-<View style={styles.infoContent}>
+          <View style={styles.infoContent}>
+            <Text style={styles.name}>
+              {userData?.fullName}, {userData?.age}
+            </Text>
 
-  <Text style={styles.name}>
-    {userData?.fullName}, {userData?.age}
-  </Text>
+            <Text style={styles.email}>{email}</Text>
 
-  <Text style={styles.email}>{email}</Text>
+            <View style={styles.infoRow}>
+              <View style={styles.infoTag}>
+                <Text style={styles.tagText}>
+                  {userData?.gender === "male" ? "Férfi" : "Nő"}
+                </Text>
+              </View>
 
-  <View style={styles.infoRow}>
-
-    <View style={styles.infoTag}>
-      <Text style={styles.tagText}>
-        {userData?.gender === "male" ? "Férfi" : "Nő"}
-      </Text>
-    </View>
-
-    <View style={[styles.infoTag, { backgroundColor: '#e1f5fe' }]}>
-      <Text style={[styles.tagText, { color: '#03a9f4' }]}>
-        {userData?.interest === "female"
-          ? "Nők"
-          : userData?.interest === "male"
-          ? "Férfiak"
-          : "Mindenki"}
-      </Text>
+              <View style={[styles.infoTag, { backgroundColor: "#e1f5fe" }]}>
+                <Text style={[styles.tagText, { color: "#03a9f4" }]}>
+                  {userData?.interest === "female"
+                    ? "Nők"
+                    : userData?.interest === "male"
+                    ? "Férfiak"
+                    : "Mindenki"}
+                </Text>
+              </View>
+            </View>
+          </View>
         </View>
-
-        </View>
-    </View>
-</View>
       </ScrollView>
     </>
   );

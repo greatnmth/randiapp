@@ -12,7 +12,7 @@ export default function Login() {
   const theme = useColorScheme() ?? "light";
   const styles = getGlobalStyles(theme);
 
-  const login = useLogin((path) => router.replace(path));
+  const login = useLogin((path) => router.replace("/(tabs)"));
 
   return (
     <>

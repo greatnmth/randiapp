@@ -257,6 +257,64 @@ onboardingContainer: {
 
 onboardingHeader: {
   marginBottom: 20,
+},
+discoveryHeader: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  paddingHorizontal: 20,
+  paddingTop: 15,
+  marginBottom: 10,
+},
+
+discoveryTitle: {
+  fontSize: 32,
+  fontWeight: "800",
+  color: theme === "light" ? "#2f3542" : colors.text,
+},
+
+profileIconButton: {
+  width: 46,
+  height: 46,
+  borderRadius: 23,
+  backgroundColor: "#fff",
+  justifyContent: "center",
+  alignItems: "center",
+  elevation: 4,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.12,
+  shadowRadius: 8,
+},
+
+emptyState: {
+  flex: 1,
+  justifyContent: "center",
+  alignItems: "center",
+  paddingHorizontal: 30,
+},
+profileHeader: {
+  paddingHorizontal: 20,
+  paddingTop: 10,
+  marginBottom: 10,
+},
+
+backButton: {
+  width: 46,
+  height: 46,
+  borderRadius: 23,
+  backgroundColor: "#fff",
+  justifyContent: "center",
+  alignItems: "center",
+  elevation: 4,
+
+  shadowColor: "#000",
+  shadowOffset: {
+    width: 0,
+    height: 2,
+  },
+  shadowOpacity: 0.12,
+  shadowRadius: 8,
 }
   });
 };

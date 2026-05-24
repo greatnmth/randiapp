@@ -1,4 +1,24 @@
+import { useRouter } from "expo-router";
+import { useColorScheme } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import DiscoveryView from "../../components/discovery/DiscoveryView";
+import { getGlobalStyles } from "../../constants/GlobalStyles";
+import { useDiscovery } from "../../hooks/useDiscovery";
 
-export { default } from "../register";
+export default function DiscoveryScreen() {
+  const router = useRouter();
+  const theme = useColorScheme() ?? "light";
+  const styles = getGlobalStyles(theme);
 
+  useDiscovery();
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <DiscoveryView
+        styles={styles}
+        onOpenProfile={() => router.push("/home")}
+      />
+    </SafeAreaView>
+  );
+}

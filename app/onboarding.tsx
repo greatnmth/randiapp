@@ -12,7 +12,7 @@ export default function Onboarding() {
   const styles = getGlobalStyles(theme);
 
   const onboarding = useOnboarding(
-    () => router.replace("/home"),
+    () => router.replace("/(tabs)"),
     () => router.replace("/login")
   );
 
