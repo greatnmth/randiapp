@@ -10,15 +10,18 @@ export default function DiscoveryScreen() {
   const router = useRouter();
   const theme = useColorScheme() ?? "light";
   const styles = getGlobalStyles(theme);
-
+const { profiles, loading, error } = useDiscovery();
   useDiscovery();
 
   return (
     <SafeAreaView style={styles.container}>
       <DiscoveryView
         styles={styles}
+        profiles={profiles}
+        loading={loading}
+        error={error}
         onOpenProfile={() => router.push("/home")}
-      />
+    />
     </SafeAreaView>
   );
 }
