@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import {
     ActivityIndicator,
     Image,
-    ScrollView,
     Text,
     TouchableOpacity,
     View,
@@ -15,6 +14,8 @@ type Props = {
   loading: boolean;
   error: string;
   onOpenProfile: () => void;
+  onLike: (uid: string) => void;
+  onDislike: (uid: string) => void;
   styles: any;
 };
 
@@ -23,8 +24,13 @@ export default function DiscoveryView({
   loading,
   error,
   onOpenProfile,
+  onLike,
+  onDislike,
   styles,
 }: Props) {
+  const currentProfile = profiles[0];
+  const imageUri = currentProfile?.profileImageUrl?.[0];
+
   return (
     <>
       <View style={styles.discoveryHeader}>
@@ -48,7 +54,7 @@ export default function DiscoveryView({
             {error}
           </Text>
         </View>
-      ) : profiles.length === 0 ? (
+      ) : !currentProfile ? (
         <View style={styles.emptyState}>
           <Ionicons name="flame-outline" size={56} color="#ff4757" />
           <Text style={styles.placeholderText}>
@@ -56,31 +62,51 @@ export default function DiscoveryView({
           </Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.discoveryContent}>
-          {profiles.map((profile) => (
-            <View key={profile.uid} style={styles.discoveryCard}>
+        <View style={styles.discoveryContent}>
+          <View style={styles.discoveryCard}>
+            {imageUri ? (
               <Image
-                source={{ uri: profile.profileImageUrl?.[0] }}
+                source={{ uri: imageUri }}
                 style={styles.discoveryImage}
               />
-
-              <View style={styles.discoveryInfo}>
-                <Text style={styles.discoveryName}>
-                  {profile.fullName}, {profile.age}
-                </Text>
-
-                <Text style={styles.discoveryMeta}>
-                  {profile.gender === "male" ? "Férfi" : "Nő"} •{" "}
-                  {profile.interest === "female"
-                    ? "Nők"
-                    : profile.interest === "male"
-                    ? "Férfiak"
-                    : "Mindenki"}
-                </Text>
+            ) : (
+              <View style={styles.discoveryImagePlaceholder}>
+                <Ionicons name="person" size={70} color="#a4b0be" />
               </View>
+            )}
+
+            <View style={styles.discoveryInfo}>
+              <Text style={styles.discoveryName}>
+                {currentProfile.fullName}, {currentProfile.age}
+              </Text>
+
+              <Text style={styles.discoveryMeta}>
+                {currentProfile.gender === "male" ? "Férfi" : "Nő"} •{" "}
+                {currentProfile.interest === "female"
+                  ? "Nők"
+                  : currentProfile.interest === "male"
+                  ? "Férfiak"
+                  : "Mindenki"}
+              </Text>
             </View>
-          ))}
-        </ScrollView>
+
+            <View style={styles.discoveryActions}>
+              <TouchableOpacity
+                style={styles.dislikeButton}
+                onPress={() => onDislike(currentProfile.uid)}
+              >
+                <Ionicons name="close" size={34} color="#ff4757" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.likeButton}
+                onPress={() => onLike(currentProfile.uid)}
+              >
+                <Ionicons name="heart" size={34} color="#2ed573" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       )}
     </>
   );

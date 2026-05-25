@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { fetchDiscoveryProfiles } from "../services/discoveryService";
+import { saveProfileDecision } from "../services/likeService";
 import type { UserProfile } from "../services/userService";
 
 export const useDiscovery = () => {
@@ -22,14 +23,39 @@ export const useDiscovery = () => {
       setLoading(false);
     }
   };
+  const removeProfileFromList = (targetUserId: string) => {
+  setProfiles((prev) =>
+    prev.filter((profile) => profile.uid !== targetUserId)
+  );
+};
+
+const handleLike = async (targetUserId: string) => {
+  try {
+    await saveProfileDecision(targetUserId, "like");
+    removeProfileFromList(targetUserId);
+  } catch (err) {
+    console.log("LIKE ERROR:", err);
+  }
+};
+
+const handleDislike = async (targetUserId: string) => {
+  try {
+    await saveProfileDecision(targetUserId, "dislike");
+    removeProfileFromList(targetUserId);
+  } catch (err) {
+    console.log("DISLIKE ERROR:", err);
+  }
+};
 
   useEffect(() => {
     loadProfiles();
   }, []);
 
   return {
-    profiles,
-    loading,
-    error,
-  };
+  profiles,
+  loading,
+  error,
+  handleLike,
+  handleDislike
+};
 };

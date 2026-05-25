@@ -315,6 +315,90 @@ backButton: {
   },
   shadowOpacity: 0.12,
   shadowRadius: 8,
+},
+discoveryContent: {
+  paddingHorizontal: 20,
+  paddingBottom: 120,
+},
+
+discoveryCard: {
+  backgroundColor: "#fff",
+  borderRadius: 28,
+  overflow: "hidden",
+  marginBottom: 25,
+  elevation: 6,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 8 },
+  shadowOpacity: 0.12,
+  shadowRadius: 18,
+},
+
+discoveryImage: {
+  width: "100%",
+  height: 430,
+  backgroundColor: "#f1f2f6",
+},
+
+discoveryImagePlaceholder: {
+  width: "100%",
+  height: 430,
+  backgroundColor: "#f1f2f6",
+  justifyContent: "center",
+  alignItems: "center",
+},
+
+discoveryInfo: {
+  paddingHorizontal: 20,
+  paddingTop: 18,
+  alignItems: "center",
+},
+
+discoveryName: {
+  fontSize: 26,
+  fontWeight: "800",
+  color: "#2f3542",
+},
+
+discoveryMeta: {
+  fontSize: 14,
+  color: "#747d8c",
+  marginTop: 6,
+},
+
+discoveryActions: {
+  flexDirection: "row",
+  justifyContent: "center",
+  gap: 28,
+  paddingVertical: 22,
+},
+
+dislikeButton: {
+  width: 68,
+  height: 68,
+  borderRadius: 34,
+  backgroundColor: "#fff",
+  justifyContent: "center",
+  alignItems: "center",
+  elevation: 5,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.12,
+  shadowRadius: 10,
+},
+
+likeButton: {
+  width: 68,
+  height: 68,
+  borderRadius: 34,
+  backgroundColor: "#fff",
+  justifyContent: "center",
+  alignItems: "center",
+  elevation: 5,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.12,
+  shadowRadius: 10,
 }
+
   });
 };
