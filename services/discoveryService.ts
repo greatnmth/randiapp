@@ -1,11 +1,12 @@
 import {
-    collection,
-    getDocs,
-    query,
-    where,
+  collection,
+  getDocs,
+  query,
+  where,
 } from "firebase/firestore";
 
 import { auth, db } from "../firebaseConfig";
+import { getMyDecidedUserIds } from "./likeService";
 import type { UserProfile } from "./userService";
 
 export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
@@ -14,6 +15,9 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
   if (!currentUser) {
     return [];
   }
+
+  const decidedUserIds = await getMyDecidedUserIds();
+  const decidedSet = new Set(decidedUserIds);
 
   const usersRef = collection(db, "users");
 
@@ -26,5 +30,6 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
 
   return snapshot.docs
     .map((doc) => doc.data() as UserProfile)
-    .filter((profile) => profile.uid !== currentUser.uid);
+    .filter((profile) => profile.uid !== currentUser.uid)
+    .filter((profile) => !decidedSet.has(profile.uid));
 };
