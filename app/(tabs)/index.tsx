@@ -11,7 +11,7 @@ export default function DiscoveryScreen() {
   const theme = useColorScheme() ?? "light";
   const styles = getGlobalStyles(theme);
 const { profiles, loading, error, handleLike, handleDislike } = useDiscovery();
-  useDiscovery();
+  
 
   return (
     <SafeAreaView style={styles.container}>
