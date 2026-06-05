@@ -4,7 +4,7 @@
     "slug": "randiapp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/sajatikon.png",
     "scheme": "randiapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
