@@ -9,7 +9,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
-
+import { getUserById, UserProfile } from "./userService";
 export type LikeType = "like" | "dislike";
 
 export const saveProfileDecision = async (
@@ -86,3 +86,39 @@ export const getMyDecidedUserIds = async (): Promise<string[]> => {
 
   return snapshot.docs.map((doc) => doc.data().toUserId);
 };
+
+export const getMyMatches = async (): Promise<UserProfile[]> => {
+  const currentUser = auth.currentUser;
+
+  if (!currentUser) {
+    return [];
+  }
+
+  const matchesRef = collection(db, "matches");
+
+  const q = query(
+    matchesRef,
+    where("users", "array-contains", currentUser.uid)
+  );
+
+  const snapshot = await getDocs(q);
+
+  const profiles = await Promise.all(
+    snapshot.docs.map(async (matchDoc) => {
+      const users = matchDoc.data().users as string[];
+
+      const otherUserId = users.find(
+        (id) => id !== currentUser.uid
+      );
+
+      if (!otherUserId) {
+        return null;
+      }
+
+      return await getUserById(otherUserId);
+    })
+  );
+
+  return profiles.filter(Boolean) as UserProfile[];
+};
+
