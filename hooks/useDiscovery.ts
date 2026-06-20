@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 
+import { auth } from "../firebaseConfig";
 import { fetchDiscoveryProfiles } from "../services/discoveryService";
 import { saveProfileDecision } from "../services/likeService";
 import type { UserProfile } from "../services/userService";
+import { getUserById } from "../services/userService";
 
 export const useDiscovery = () => {
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [matchVisible, setMatchVisible] = useState(false);
+  const [matchedUser, setMatchedUser] = useState<UserProfile | null>(null);
+  const [myProfile, setMyProfile] = useState<UserProfile | null>(null);
 
   const loadProfiles = async () => {
     try {
@@ -31,11 +36,30 @@ export const useDiscovery = () => {
 
 const handleLike = async (targetUserId: string) => {
   try {
-    await saveProfileDecision(targetUserId, "like");
+    const isMatch = await saveProfileDecision(targetUserId, "like");
+
     removeProfileFromList(targetUserId);
+
+    if (isMatch) {
+      const currentUser = auth.currentUser;
+
+      if (!currentUser) return;
+
+      const myData = await getUserById(currentUser.uid);
+      const matchedData = await getUserById(targetUserId);
+
+      setMyProfile(myData as UserProfile);
+      setMatchedUser(matchedData as UserProfile);
+      setMatchVisible(true);
+    }
   } catch (err) {
     console.log("LIKE ERROR:", err);
   }
+};
+const closeMatchModal = () => {
+  setMatchVisible(false);
+  setMatchedUser(null);
+  setMyProfile(null);
 };
 
 const handleDislike = async (targetUserId: string) => {
@@ -56,6 +80,10 @@ const handleDislike = async (targetUserId: string) => {
   loading,
   error,
   handleLike,
-  handleDislike
+  handleDislike,
+  matchVisible,
+  matchedUser,
+  myProfile,
+  closeMatchModal: () => setMatchVisible(false)
 };
 };

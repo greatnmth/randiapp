@@ -33,35 +33,39 @@ export const saveProfileDecision = async (
   });
 
   if (type === "like") {
-    await checkAndCreateMatch(currentUserId, targetUserId);
-  }
+  return await checkAndCreateMatch(currentUserId, targetUserId);
+}
+
+return false;
 };
 
 const checkAndCreateMatch = async (
   currentUserId: string,
   targetUserId: string
-) => {
+): Promise<boolean> => {
   const reverseDecisionId = `${targetUserId}_${currentUserId}`;
   const reverseLikeRef = doc(db, "likes", reverseDecisionId);
   const reverseLikeSnap = await getDoc(reverseLikeRef);
 
   if (!reverseLikeSnap.exists()) {
-    return;
+    return false;
   }
 
   const reverseLikeData = reverseLikeSnap.data();
 
   if (reverseLikeData.type !== "like") {
-    return;
+    return false;
   }
 
   const users = [currentUserId, targetUserId].sort();
-const matchId = users.join("_");
+  const matchId = users.join("_");
 
-await setDoc(doc(db, "matches", matchId), {
-  users,
-  createdAt: serverTimestamp(),
-});
+  await setDoc(doc(db, "matches", matchId), {
+    users,
+    createdAt: serverTimestamp(),
+  });
+
+  return true;
 };
 
 export const getMyDecidedUserIds = async (): Promise<string[]> => {

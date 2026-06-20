@@ -10,7 +10,17 @@ export default function DiscoveryScreen() {
   const router = useRouter();
   const theme = useColorScheme() ?? "light";
   const styles = getGlobalStyles(theme);
-const { profiles, loading, error, handleLike, handleDislike } = useDiscovery();
+const {
+  profiles,
+  loading,
+  error,
+  handleLike,
+  handleDislike,
+  matchVisible,
+  matchedUser,
+  myProfile,
+  closeMatchModal,
+} = useDiscovery();
   
 
   return (
@@ -23,7 +33,11 @@ const { profiles, loading, error, handleLike, handleDislike } = useDiscovery();
         onOpenProfile={() => router.push("/home")}
         onLike={handleLike}
         onDislike={handleDislike}
-        />
+        matchVisible={matchVisible}
+        matchedUser={matchedUser}
+        myProfile={myProfile}
+  onCloseMatchModal={closeMatchModal}
+/>
     </SafeAreaView>
   );
 }
