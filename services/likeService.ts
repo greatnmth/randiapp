@@ -1,4 +1,13 @@
-import { collection, doc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+} from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
 
 export type LikeType = "like" | "dislike";
@@ -13,16 +22,48 @@ export const saveProfileDecision = async (
     throw new Error("Nincs bejelentkezett felhasználó.");
   }
 
-  const decisionId = `${currentUser.uid}_${targetUserId}`;
+  const currentUserId = currentUser.uid;
+  const decisionId = `${currentUserId}_${targetUserId}`;
 
   await setDoc(doc(db, "likes", decisionId), {
-    fromUserId: currentUser.uid,
+    fromUserId: currentUserId,
     toUserId: targetUserId,
     type,
     createdAt: serverTimestamp(),
   });
-  
+
+  if (type === "like") {
+    await checkAndCreateMatch(currentUserId, targetUserId);
+  }
 };
+
+const checkAndCreateMatch = async (
+  currentUserId: string,
+  targetUserId: string
+) => {
+  const reverseDecisionId = `${targetUserId}_${currentUserId}`;
+  const reverseLikeRef = doc(db, "likes", reverseDecisionId);
+  const reverseLikeSnap = await getDoc(reverseLikeRef);
+
+  if (!reverseLikeSnap.exists()) {
+    return;
+  }
+
+  const reverseLikeData = reverseLikeSnap.data();
+
+  if (reverseLikeData.type !== "like") {
+    return;
+  }
+
+  const users = [currentUserId, targetUserId].sort();
+const matchId = users.join("_");
+
+await setDoc(doc(db, "matches", matchId), {
+  users,
+  createdAt: serverTimestamp(),
+});
+};
+
 export const getMyDecidedUserIds = async (): Promise<string[]> => {
   const currentUser = auth.currentUser;
 
