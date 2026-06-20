@@ -32,7 +32,7 @@ export const useLogin = (onNavigate: UseLoginNavigate): UseLoginReturn => {
       const hasProfile = await getUserProfile(userCred.user.uid);
 
       if (hasProfile) {
-        onNavigate("/home");
+        onNavigate("/(tabs)");
       } else {
         onNavigate("/onboarding");
       }
