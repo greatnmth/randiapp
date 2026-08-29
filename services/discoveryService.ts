@@ -59,18 +59,7 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
       profile.interest === "both" ||
       profile.interest === currentUserProfile.gender;
 
-    console.log(
-      "ELLENŐRZÉS:",
-      profile.fullName,
-      "| gender:",
-      profile.gender,
-      "| interest:",
-      profile.interest,
-      "| matchesMyInterest:",
-      matchesMyInterest,
-      "| matchesTheirInterest:",
-      matchesTheirInterest
-    );
+    
 
     return matchesMyInterest && matchesTheirInterest;
   });
