@@ -7,7 +7,10 @@ import {
 
 import { auth, db } from "../firebaseConfig";
 import { getMyDecidedUserIds } from "./likeService";
-import type { UserProfile } from "./userService";
+import {
+  getUserById,
+  type UserProfile,
+} from "./userService";
 
 export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
   const currentUser = auth.currentUser;
@@ -15,6 +18,20 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
   if (!currentUser) {
     return [];
   }
+
+  const currentUserProfile =
+    (await getUserById(currentUser.uid)) as UserProfile | null;
+
+  if (!currentUserProfile) {
+    return [];
+  }
+
+  console.log(
+    "SAJÁT PROFIL:",
+    currentUserProfile.fullName,
+    currentUserProfile.gender,
+    currentUserProfile.interest
+  );
 
   const decidedUserIds = await getMyDecidedUserIds();
   const decidedSet = new Set(decidedUserIds);
@@ -28,8 +45,35 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
 
   const snapshot = await getDocs(q);
 
-  return snapshot.docs
+  const profiles = snapshot.docs
     .map((doc) => doc.data() as UserProfile)
     .filter((profile) => profile.uid !== currentUser.uid)
     .filter((profile) => !decidedSet.has(profile.uid));
+
+  const filteredProfiles = profiles.filter((profile) => {
+    const matchesMyInterest =
+      currentUserProfile.interest === "both" ||
+      profile.gender === currentUserProfile.interest;
+
+    const matchesTheirInterest =
+      profile.interest === "both" ||
+      profile.interest === currentUserProfile.gender;
+
+    console.log(
+      "ELLENŐRZÉS:",
+      profile.fullName,
+      "| gender:",
+      profile.gender,
+      "| interest:",
+      profile.interest,
+      "| matchesMyInterest:",
+      matchesMyInterest,
+      "| matchesTheirInterest:",
+      matchesTheirInterest
+    );
+
+    return matchesMyInterest && matchesTheirInterest;
+  });
+
+  return filteredProfiles;
 };
