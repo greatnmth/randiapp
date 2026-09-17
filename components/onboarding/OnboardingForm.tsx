@@ -1,4 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -7,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
 import type {
   ChildrenPreference,
   Frequency,
@@ -27,8 +28,8 @@ type Props = {
   fullName: string;
   setFullName: (value: string) => void;
 
-  birthDate: string;
-  setBirthDate: (value: string) => void;
+  birthDate: Date | null;
+  setBirthDate: (value: Date | null) => void;
 
   gender: Gender;
   setGender: (value: Gender) => void;
@@ -164,6 +165,7 @@ export default function OnboardingForm({
 
   styles,
 }: Props) {
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const optionStyle = (selected: boolean) => [
     styles.input,
     {
@@ -199,55 +201,150 @@ export default function OnboardingForm({
   };
 
   const renderOption = <T extends string>(
-    label: string,
-    value: T,
-    selectedValue: T | undefined,
-    onPress: (value: T) => void
-  ) => {
-    const selected = selectedValue === value;
+  label: string,
+  value: T,
+  selectedValue: T | undefined,
+  onPress: (value: T) => void
+) => {
+  const selected = selectedValue === value;
 
-    return (
-      <TouchableOpacity
-        key={value}
-        style={optionStyle(selected)}
-        onPress={() => onPress(value)}
-      >
-        <Text style={optionTextStyle(selected)}>
-          {label}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
+  return (
+    <TouchableOpacity
+      style={optionStyle(selected)}
+      onPress={() => onPress(value)}
+    >
+      <Text style={optionTextStyle(selected)}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
   // ---------- 1/6 ALAPADATOK ----------
 
-  const renderBasicData = () => (
+  const renderBasicData = () => {
+  const formattedBirthDate = birthDate
+    ? birthDate.toLocaleDateString("hu-HU")
+    : "";
+
+  const maximumDate = new Date();
+  maximumDate.setFullYear(
+    maximumDate.getFullYear() - 18
+  );
+
+  const minimumDate = new Date();
+  minimumDate.setFullYear(
+    minimumDate.getFullYear() - 100
+  );
+
+  return (
     <View>
-      <Text style={styles.title}>
-        Mesélj magadról
+      <Text
+        style={{
+          fontSize: 30,
+          fontWeight: "800",
+          color: "#2f3542",
+          marginBottom: 8,
+        }}
+      >
+        Hogy hívnak?
       </Text>
 
-      <Text style={{ marginBottom: 20, color: "#747d8c" }}>
-        Kezdjük néhány alapadattal.
+      <Text
+        style={{
+          fontSize: 15,
+          color: "#747d8c",
+          marginBottom: 28,
+          lineHeight: 21,
+        }}
+      >
+        Ezt a nevet fogják látni mások a profilodon.
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 13,
+          fontWeight: "700",
+          color: "#747d8c",
+          marginBottom: 8,
+        }}
+      >
+        NÉV
       </Text>
 
       <TextInput
         value={fullName}
         onChangeText={setFullName}
-        placeholder="Teljes név"
+        placeholder="Pl. Péter"
+        autoCapitalize="words"
         style={styles.input}
       />
 
-      <TextInput
-        value={birthDate}
-        onChangeText={setBirthDate}
-        placeholder="Születési dátum (ÉÉÉÉ-HH-NN)"
-        style={styles.input}
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
-      />
+      <Text
+        style={{
+          fontSize: 30,
+          fontWeight: "800",
+          color: "#2f3542",
+          marginTop: 40,
+          marginBottom: 8,
+        }}
+      >
+        Mikor születtél?
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 15,
+          color: "#747d8c",
+          marginBottom: 20,
+          lineHeight: 21,
+        }}
+      >
+        Az életkorodat automatikusan kiszámítjuk.
+      </Text>
+
+      <TouchableOpacity
+        onPress={() => setShowDatePicker(true)}
+        style={[
+          styles.input,
+          {
+            minHeight: 56,
+            justifyContent: "center",
+          },
+        ]}
+      >
+        <Text
+          style={{
+            fontSize: 16,
+            color: birthDate
+              ? "#2f3542"
+              : "#a4b0be",
+          }}
+        >
+          {formattedBirthDate ||
+            "Születési dátum kiválasztása"}
+        </Text>
+      </TouchableOpacity>
+
+      {showDatePicker && (
+        <DateTimePicker
+          value={birthDate ?? maximumDate}
+          mode="date"
+          display="default"
+          maximumDate={maximumDate}
+          minimumDate={minimumDate}
+          onChange={(_, selectedDate) => {
+            setShowDatePicker(false);
+
+            if (selectedDate) {
+              setBirthDate(selectedDate);
+            }
+          }}
+        />
+      )}
     </View>
   );
+};
 
   // ---------- 2/6 NEM ----------
 
@@ -746,8 +843,8 @@ export default function OnboardingForm({
 
   const renderReview = () => {
     const age = birthDate
-      ? calculateAge(birthDate)
-      : null;
+  ? calculateAge(birthDate.toISOString().split("T")[0])
+  : null;
 
     return (
       <View>

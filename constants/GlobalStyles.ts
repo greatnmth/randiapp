@@ -114,9 +114,11 @@ export const getGlobalStyles = (theme: 'light' | 'dark') => {
     inputContainer: { gap: 12, marginBottom: 10 },
     input: { 
        backgroundColor: "#f1f2f6",
-  padding: 16,
-  borderRadius: 12,
-  fontSize: 15,
+        paddingHorizontal: 16,
+        paddingVertical: 16,
+        borderRadius: 12,
+        fontSize: 15,
+        marginBottom: 12,
     },
     formCard: {
       backgroundColor: "#fff",

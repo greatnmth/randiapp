@@ -27,12 +27,6 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     return [];
   }
 
-  console.log(
-    "SAJÁT PROFIL:",
-    currentUserProfile.fullName,
-    currentUserProfile.gender,
-    currentUserProfile.interest
-  );
 
   const decidedUserIds = await getMyDecidedUserIds();
   const decidedSet = new Set(decidedUserIds);

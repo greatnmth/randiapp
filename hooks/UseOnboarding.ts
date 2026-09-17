@@ -28,7 +28,7 @@ export const useOnboarding = (
   // ---------- ALAPADATOK ----------
 
   const [fullName, setFullName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
+  const [birthDate, setBirthDate] = useState<Date | null>(null);
 
   // ---------- NEM / ÉRDEKLŐDÉS ----------
 
@@ -150,16 +150,19 @@ export const useOnboarding = (
       return;
     }
 
-    if (!birthDate.trim()) {
-      Alert.alert(
-        "Hiba",
-        "Add meg a születési dátumodat!"
-      );
-      return;
-    }
+    if (!birthDate) {
+  Alert.alert(
+    "Hiba",
+    "Add meg a születési dátumodat!"
+  );
+  return;
+}
 
-    const age = calculateAge(birthDate);
+const birthDateString = birthDate
+  .toISOString()
+  .split("T")[0];
 
+const age = calculateAge(birthDateString);
     if (age < 18) {
       Alert.alert(
         "Hiba",
@@ -212,7 +215,7 @@ export const useOnboarding = (
         uid: user.uid,
 
         fullName: fullName.trim(),
-        birthDate,
+        birthDate: birthDateString,
         gender,
         interest,
 
