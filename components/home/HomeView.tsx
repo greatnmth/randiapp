@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { calculateAge } from "../../utils/calculateAge";
 
 type Props = {
   userData: any;
@@ -71,7 +72,10 @@ export default function HomeView({
 
           <View style={styles.infoContent}>
             <Text style={styles.name}>
-              {userData?.fullName}, {userData?.age}
+              {userData?.fullName}
+              {userData?.birthDate
+                ? `, ${calculateAge(userData.birthDate)}`
+                : ""}
             </Text>
 
             <Text style={styles.email}>{email}</Text>

@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+
 import {
   ActivityIndicator,
   Image,
@@ -10,6 +11,7 @@ import {
 } from "react-native";
 
 import { UserProfile } from "../../services/userService";
+import { calculateAge } from "../../utils/calculateAge";
 
 type DiscoveryViewProps = {
   styles: any;
@@ -255,7 +257,8 @@ export default function DiscoveryView({
 
             <View style={styles.discoveryInfo}>
               <Text style={styles.discoveryName}>
-                {currentProfile.fullName}, {currentProfile.age}
+                {currentProfile.fullName},{" "}
+                {calculateAge(currentProfile.birthDate)}
               </Text>
 
               <Text style={styles.discoveryMeta}>

@@ -84,6 +84,6 @@ const handleDislike = async (targetUserId: string) => {
   matchVisible,
   matchedUser,
   myProfile,
-  closeMatchModal: () => setMatchVisible(false)
+  closeMatchModal,
 };
 };
