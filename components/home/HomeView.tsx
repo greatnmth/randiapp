@@ -99,6 +99,34 @@ export default function HomeView({
             </View>
           </View>
         </View>
+
+        <View style={{ marginTop: 22, marginBottom: 30, gap: 12 }}>
+          <Text style={{ fontSize: 20, fontWeight: "700", color: "#2f3542", marginBottom: 4 }}>
+            Profil szerkesztése
+          </Text>
+          {([
+            { title: "Profiladatok", icon: "person-outline", route: "/edit-profile" },
+            { title: "Profilképek", icon: "images-outline", route: "/edit-photos" },
+            { title: "Keresési preferenciák", icon: "options-outline", route: "/edit-preferences" },
+          ] as const).map((item) => (
+            <TouchableOpacity
+              key={item.route}
+              onPress={() => router.push(item.route)}
+              accessibilityRole="button"
+              style={{
+                backgroundColor: "#fff", borderRadius: 14, padding: 16,
+                flexDirection: "row", alignItems: "center", gap: 12,
+                borderWidth: 1, borderColor: "#e5e5e5",
+              }}
+            >
+              <Ionicons name={item.icon} size={23} color="#ff4757" />
+              <Text style={{ flex: 1, fontSize: 16, fontWeight: "600", color: "#2f3542" }}>
+                {item.title}
+              </Text>
+              <Ionicons name="chevron-forward" size={20} color="#747d8c" />
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
     </>
   );
