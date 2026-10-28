@@ -10,8 +10,10 @@ import {
   View,
 } from "react-native";
 
+import { useState } from "react";
 import { UserProfile } from "../../services/userService";
 import { calculateAge } from "../../utils/calculateAge";
+import DiscoveryProfileDetails from "./DiscoveryProfileDetails";
 
 type DiscoveryViewProps = {
   styles: any;
@@ -43,9 +45,22 @@ export default function DiscoveryView({
   onCloseMatchModal,
 }: DiscoveryViewProps) {
   const currentProfile = profiles[0];
+  const [detailsVisible, setDetailsVisible] = useState(false);
 
   return (
     <>
+      <Modal
+        visible={detailsVisible && Boolean(currentProfile)}
+        animationType="slide"
+        onRequestClose={() => setDetailsVisible(false)}
+      >
+        {currentProfile ? (
+          <DiscoveryProfileDetails
+            profile={currentProfile}
+            onClose={() => setDetailsVisible(false)}
+          />
+        ) : null}
+      </Modal>
       <Modal
         visible={matchVisible}
         transparent
@@ -275,6 +290,16 @@ export default function DiscoveryView({
                   : "Mindenki"}
               </Text>
             </View>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setDetailsVisible(true)}
+              style={{ paddingVertical: 12, alignItems: "center" }}
+            >
+              <Text style={{ color: "#ff4757", fontSize: 15, fontWeight: "700" }}>
+                Részletes profil megtekintése
+              </Text>
+            </TouchableOpacity>
 
             <View style={styles.discoveryActions}>
               <TouchableOpacity
