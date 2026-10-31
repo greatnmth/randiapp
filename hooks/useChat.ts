@@ -1,6 +1,8 @@
+import { doc, onSnapshot } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
-import { auth } from "../firebaseConfig";
+import { auth, db } from "../firebaseConfig";
 import { markConversationRead, sendChatMessage, subscribeMessages, verifyConversation, type ChatMessage } from "../services/chatService";
+import { endMatch } from "../services/likeService";
 import { getUserById, type UserProfile } from "../services/userService";
 
 export function useChat(matchId: string) {
@@ -15,6 +17,7 @@ export function useChat(matchId: string) {
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
+    let stopMatch = () => {};
     markedLatest.current = null;
     setLoading(true); setAuthorized(false); setMessages([]); setPartner(null); setError(null);
     const load = async () => {
@@ -25,6 +28,14 @@ export function useChat(matchId: string) {
         const profile = await getUserById(otherUid);
         if (!active) return;
         setPartner(profile); setAuthorized(true);
+        stopMatch = onSnapshot(doc(db, "matches", matchId), snap => {
+          if (active && (!snap.exists() || snap.data().status === "ended")) {
+            setAuthorized(false);
+            setError("A párosítás megszűnt. A beszélgetés már nem érhető el.");
+            setMessages([]);
+            unsubscribe();
+          }
+        }, e => { if (active) { setAuthorized(false); setError(e.message); } });
         unsubscribe = subscribeMessages(matchId, data => {
           if (active) {
             setMessages(data); setLoading(false);
@@ -40,7 +51,7 @@ export function useChat(matchId: string) {
       } catch (e) { if (active) { setError(e instanceof Error ? e.message : "A beszélgetés nem érhető el."); setLoading(false); } }
     };
     void load();
-    return () => { active = false; unsubscribe(); };
+    return () => { active = false; unsubscribe(); stopMatch(); };
   }, [matchId]);
   const send = async () => {
     if (!authorized || sending || !text.trim()) return;
@@ -49,5 +60,13 @@ export function useChat(matchId: string) {
     catch (e) { setError(e instanceof Error ? e.message : "Nem sikerült elküldeni az üzenetet."); }
     finally { setSending(false); }
   };
-  return { messages, partner, text, setText, loading, sending, error, authorized, send, myUid: auth.currentUser?.uid };
+  const [ending, setEnding] = useState(false);
+  const unmatch = async () => {
+    if (!partner || ending) return;
+    setEnding(true);
+    try { await endMatch(partner.uid); setAuthorized(false); }
+    catch (e) { setError(e instanceof Error ? e.message : "Nem sikerült megszüntetni a párosítást."); throw e; }
+    finally { setEnding(false); }
+  };
+  return { ending, unmatch, messages, partner, text, setText, loading, sending, error, authorized, send, myUid: auth.currentUser?.uid };
 }

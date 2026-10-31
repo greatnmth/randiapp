@@ -1,27 +1,42 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { getMyMatches } from "../services/likeService";
+import { endMatch, getMyMatches } from "../services/likeService";
 import { UserProfile } from "../services/userService";
 
 export const useMatches = () => {
   const [matches, setMatches] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const loadMatches = async () => {
-      try {
-        const data = await getMyMatches();
-        setMatches(data);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const [error, setError] = useState<string | null>(null);
+  const [endingUid, setEndingUid] = useState<string | null>(null);
 
-    loadMatches();
+  const reload = useCallback(async () => {
+    try {
+      setError(null);
+      setMatches(await getMyMatches());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nem sikerült betölteni a párokat.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return {
-    matches,
-    loading,
+  useEffect(() => { void reload(); }, [reload]);
+
+  const unmatch = async (otherUid: string) => {
+    if (endingUid) return;
+    setEndingUid(otherUid);
+    try {
+      await endMatch(otherUid);
+      setMatches(current => current.filter(profile => profile.uid !== otherUid));
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "A párosítás megszüntetése sikertelen.");
+      throw e;
+    } finally {
+      setEndingUid(null);
+    }
   };
+
+  return { matches, loading, error, endingUid, unmatch, reload };
 };

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal,
@@ -5,6 +6,7 @@ import {
 } from "react-native";
 import type { ReturnTypeUseChat } from "../../hooks/chatTypes";
 import type { ChatMessage } from "../../services/chatService";
+import ConfirmUnmatchModal from "../common/ConfirmUnmatchModal";
 import DiscoveryProfileDetails from "../discovery/DiscoveryProfileDetails";
 
 type ChatRow =
@@ -32,6 +34,9 @@ function timeLabel(message: ChatMessage): string {
 
 export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const router = useRouter();
   const listRef = useRef<FlatList<ChatRow>>(null);
   const initialScrollDone = useRef(false);
   const lastMessageId = chat.messages[chat.messages.length - 1]?.id;
@@ -63,19 +68,43 @@ export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#f7f8fa" }}
       behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Beszélgetőpartner profiljának megtekintése"
-        disabled={!chat.partner}
-        onPress={() => setProfileOpen(true)}
-        style={{ paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "white", borderBottomWidth: 1, borderColor: "#eee", flexDirection: "row", alignItems: "center", gap: 12 }}>
-        {chat.partner?.profileImageUrl?.[0]
-          ? <Image source={{ uri: chat.partner.profileImageUrl[0] }} style={{ width: 44, height: 44, borderRadius: 22 }} />
-          : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#eee", alignItems: "center", justifyContent: "center" }}><Text>👤</Text></View>}
-        <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: "700", flex: 1 }}>{chat.partner?.fullName ?? "Beszélgetés"}</Text>
-        <Text style={{ color: "#747d8c", fontSize: 12 }}>Profil ›</Text>
-      </Pressable>
-
+      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "white", borderBottomWidth: 1, borderColor: "#eee" }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Beszélgetőpartner profiljának megtekintése"
+          disabled={!chat.partner}
+          onPress={() => setProfileOpen(true)}
+          style={{ flex: 1, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 }}>
+          {chat.partner?.profileImageUrl?.[0]
+            ? <Image source={{ uri: chat.partner.profileImageUrl[0] }} style={{ width: 44, height: 44, borderRadius: 22 }} />
+            : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#eee", alignItems: "center", justifyContent: "center" }}><Text>👤</Text></View>}
+          <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: "700", flex: 1 }}>{chat.partner?.fullName ?? "Beszélgetés"}</Text>
+          <Text style={{ color: "#747d8c", fontSize: 12 }}>Profil ›</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Beszélgetés további lehetőségei"
+          onPress={() => setMenuOpen(v => !v)} style={{ padding: 18 }}>
+          <Text style={{ fontSize: 24, fontWeight: "700", color: "#57606f" }}>⋮</Text>
+        </Pressable>
+      </View>
+      {menuOpen && chat.authorized && chat.partner ? (
+        <Pressable accessibilityRole="button"
+          onPress={() => { setMenuOpen(false); setConfirmOpen(true); }}
+          style={{ backgroundColor: "#fff5f5", padding: 16, alignItems: "center" }}>
+          <Text style={{ color: "#c0392b", fontWeight: "700" }}>Párosítás és chat megszüntetése…</Text>
+        </Pressable>
+      ) : null}
+      <ConfirmUnmatchModal
+        visible={confirmOpen}
+        partnerName={chat.partner?.fullName ?? "a partner"}
+        busy={chat.ending}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          void chat.unmatch().then(() => {
+            setConfirmOpen(false);
+            router.replace("/(tabs)/messages");
+          }).catch(() => {});
+        }}
+      />
       <Modal visible={profileOpen && !!chat.partner} animationType="slide" onRequestClose={() => setProfileOpen(false)}>
         {chat.partner ? (
           <DiscoveryProfileDetails profile={chat.partner} onClose={() => setProfileOpen(false)} />

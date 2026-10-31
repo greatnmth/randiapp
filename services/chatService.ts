@@ -12,7 +12,7 @@ export function subscribeMyConversations(onData: (items: MatchConversation[]) =>
   return onSnapshot(query(collection(db, "matches"), where("users", "array-contains", uid)), snap => {
     onData(snap.docs.flatMap(d => {
       const users = d.data().users;
-      if (!Array.isArray(users) || users.length !== 2 || !users.includes(uid)) return [];
+      if (!Array.isArray(users) || users.length !== 2 || !users.includes(uid) || d.data().status === "ended") return [];
       const otherUserId = users.find((id: unknown) => typeof id === "string" && id !== uid);
       return otherUserId ? [{ id: d.id, otherUserId }] : [];
     }));
@@ -22,7 +22,7 @@ export function subscribeMyConversations(onData: (items: MatchConversation[]) =>
 export async function verifyConversation(matchId: string, uid: string) {
   const snap = await getDoc(doc(db, "matches", matchId));
   const users = snap.data()?.users;
-  if (!snap.exists() || !Array.isArray(users) || users.length !== 2 || !users.includes(uid) || matchId !== [...users].sort().join("_")) {
+  if (!snap.exists() || snap.data()?.status === "ended" || !Array.isArray(users) || users.length !== 2 || !users.includes(uid) || matchId !== [...users].sort().join("_")) {
     throw new Error("Ehhez a beszélgetéshez nincs hozzáférésed.");
   }
   return users.find((id: string) => id !== uid) as string;
@@ -33,7 +33,7 @@ export function subscribeMessages(matchId: string, onData: (items: ChatMessage[]
   return onSnapshot(q, snap => onData(snap.docs.map(d => ({ id: d.id, senderId: d.data().senderId, text: d.data().text, createdAt: d.data().createdAt ?? null })).reverse()), onError);
 }
 
-// Csak a legutolsó üzenetet figyeljük, így nem kell minden beszélgetés teljes történetét letölteni.
+
 export function subscribeLastMessage(matchId: string, onData: (message: ChatMessage | null) => void, onError: (error: Error) => void) {
   const q = query(collection(db, "matches", matchId, "messages"), orderBy("createdAt", "desc"), limit(1));
   return onSnapshot(q, snap => {
@@ -53,7 +53,7 @@ export async function sendChatMessage(matchId: string, text: string) {
   await addDoc(collection(db, "matches", matchId, "messages"), { senderId: uid, text: content, createdAt: serverTimestamp() });
 }
 
-// A felhasználó saját olvasási állapota egy beszélgetésen belül.
+
 export function subscribeReadState(matchId: string, uid: string, onData: (readAt: Timestamp | null) => void, onError: (error: Error) => void) {
   return onSnapshot(doc(db, "matches", matchId, "readStates", uid), snapshot => {
     onData(snapshot.exists() ? (snapshot.data().lastReadAt as Timestamp | null) ?? null : null);

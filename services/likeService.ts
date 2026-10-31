@@ -6,6 +6,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
@@ -60,8 +61,13 @@ const checkAndCreateMatch = async (
   const users = [currentUserId, targetUserId].sort();
   const matchId = users.join("_");
 
-  await setDoc(doc(db, "matches", matchId), {
+  // Ha a kapcsolat korábban megszűnt, azt nem aktiváljuk újra.
+  const matchRef = doc(db, "matches", matchId);
+  const existing = await getDoc(matchRef);
+  if (existing.exists()) return existing.data().status !== "ended";
+  await setDoc(matchRef, {
     users,
+    status: "active",
     createdAt: serverTimestamp(),
   });
 
@@ -104,7 +110,7 @@ export const getMyMatches = async (): Promise<UserProfile[]> => {
   const snapshot = await getDocs(q);
 
   const profiles = await Promise.all(
-    snapshot.docs.map(async (matchDoc) => {
+    snapshot.docs.filter(matchDoc => matchDoc.data().status !== "ended").map(async (matchDoc) => {
       const users = matchDoc.data().users as string[];
 
       const otherUserId = users.find(
@@ -122,3 +128,18 @@ export const getMyMatches = async (): Promise<UserProfile[]> => {
   return profiles.filter(Boolean) as UserProfile[];
 };
 
+
+
+export const endMatch = async (otherUserId: string): Promise<void> => {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("Nincs bejelentkezett felhasználó.");
+  if (!otherUserId || otherUserId === uid) throw new Error("Érvénytelen partner.");
+  const matchId = [uid, otherUserId].sort().join("_");
+  const ref = doc(db, "matches", matchId);
+  const snap = await getDoc(ref);
+  if (!snap.exists() || !Array.isArray(snap.data().users) || !snap.data().users.includes(uid)) {
+    throw new Error("Nem található aktív párosítás.");
+  }
+  if (snap.data().status === "ended") return;
+  await updateDoc(ref, { status: "ended", endedBy: uid, endedAt: serverTimestamp() });
+};
