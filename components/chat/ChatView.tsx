@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator, FlatList, Image, KeyboardAvoidingView,
+  ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal,
   Platform, Pressable, Text, TextInput, View,
 } from "react-native";
 import type { ReturnTypeUseChat } from "../../hooks/chatTypes";
 import type { ChatMessage } from "../../services/chatService";
+import DiscoveryProfileDetails from "../discovery/DiscoveryProfileDetails";
 
 type ChatRow =
   | { kind: "date"; id: string; label: string }
@@ -30,6 +31,7 @@ function timeLabel(message: ChatMessage): string {
 }
 
 export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
+  const [profileOpen, setProfileOpen] = useState(false);
   const listRef = useRef<FlatList<ChatRow>>(null);
   const initialScrollDone = useRef(false);
   const lastMessageId = chat.messages[chat.messages.length - 1]?.id;
@@ -52,7 +54,7 @@ export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
   }, [chat.messages]);
 
   useEffect(() => {
-    // Új üzenet esetén a legfrissebb buborék legyen látható.
+    
     if (lastMessageId && initialScrollDone.current) {
       listRef.current?.scrollToEnd({ animated: true });
     }
@@ -61,12 +63,24 @@ export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#f7f8fa" }}
       behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "white", borderBottomWidth: 1, borderColor: "#eee", flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Beszélgetőpartner profiljának megtekintése"
+        disabled={!chat.partner}
+        onPress={() => setProfileOpen(true)}
+        style={{ paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "white", borderBottomWidth: 1, borderColor: "#eee", flexDirection: "row", alignItems: "center", gap: 12 }}>
         {chat.partner?.profileImageUrl?.[0]
           ? <Image source={{ uri: chat.partner.profileImageUrl[0] }} style={{ width: 44, height: 44, borderRadius: 22 }} />
           : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#eee", alignItems: "center", justifyContent: "center" }}><Text>👤</Text></View>}
         <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: "700", flex: 1 }}>{chat.partner?.fullName ?? "Beszélgetés"}</Text>
-      </View>
+        <Text style={{ color: "#747d8c", fontSize: 12 }}>Profil ›</Text>
+      </Pressable>
+
+      <Modal visible={profileOpen && !!chat.partner} animationType="slide" onRequestClose={() => setProfileOpen(false)}>
+        {chat.partner ? (
+          <DiscoveryProfileDetails profile={chat.partner} onClose={() => setProfileOpen(false)} />
+        ) : null}
+      </Modal>
 
       {chat.loading ? <ActivityIndicator style={{ flex: 1 }} color="#ff4757" /> : (
         <FlatList
