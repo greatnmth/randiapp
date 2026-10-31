@@ -93,10 +93,34 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     myAge >= profile.preferences.minAge &&
     myAge <= profile.preferences.maxAge;
 
-  return (
-    matchesMyAgePreference &&
-    matchesTheirAgePreference
-  );
+  if (!matchesMyAgePreference || !matchesTheirAgePreference) {
+    return false;
+  }
+
+  // Az alábbi feltételek csak a saját keresési preferenciáimat
+  // érvényesítik a másik profilján. A hiányzó adat szigorú
+  // szűrő esetén nem tekinthető automatikusan egyezésnek.
+  const prefs = currentUserProfile.preferences;
+
+  if (prefs.smoking === "never" && profile.smoking !== "never") {
+    return false;
+  }
+
+  if (prefs.hasChildren === "yes" && profile.hasChildren !== "yes") {
+    return false;
+  }
+  if (prefs.hasChildren === "no" && profile.hasChildren !== "no") {
+    return false;
+  }
+
+  if (prefs.pets === "no_cats" && (!profile.pets || profile.pets.includes("cat"))) {
+    return false;
+  }
+  if (prefs.pets === "no_dogs" && (!profile.pets || profile.pets.includes("dog"))) {
+    return false;
+  }
+
+  return true;
 });
 
   return filteredProfiles;

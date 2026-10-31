@@ -1,6 +1,6 @@
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { Interest } from "../../services/userService";
+import type { Interest, UserPreferences } from "../../services/userService";
 
 type Props = {
   interest: Interest;
@@ -9,11 +9,41 @@ type Props = {
   setMinAge: (value: string) => void;
   maxAge: string;
   setMaxAge: (value: string) => void;
+  smoking: NonNullable<UserPreferences["smoking"]>;
+  setSmoking: (v: NonNullable<UserPreferences["smoking"]>) => void;
+  hasChildren: NonNullable<UserPreferences["hasChildren"]>;
+  setHasChildren: (v: NonNullable<UserPreferences["hasChildren"]>) => void;
+  pets: NonNullable<UserPreferences["pets"]>;
+  setPets: (v: NonNullable<UserPreferences["pets"]>) => void;
   loading: boolean;
   saving: boolean;
   save: () => void;
   goBack: () => void;
 };
+
+function ChoiceGroup<T extends string>({ title, value, onChange, options }: {
+  title: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  return (
+    <View style={{ marginBottom: 24 }}>
+      <Text style={{ fontSize: 17, fontWeight: "600", marginBottom: 12, color: "#2f3542" }}>{title}</Text>
+      <View style={{ gap: 8 }}>
+        {options.map(option => (
+          <TouchableOpacity key={option.value} onPress={() => onChange(option.value)}
+            accessibilityRole="radio" accessibilityState={{ checked: value === option.value }}
+            style={{ borderWidth: 1, borderColor: value === option.value ? "#ff4757" : "#dfe4ea",
+              backgroundColor: value === option.value ? "#fff0f2" : "#fff",
+              padding: 13, borderRadius: 12 }}>
+            <Text style={{ color: value === option.value ? "#ff4757" : "#2f3542", fontWeight: "600" }}>{option.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 const choices: { value: Interest; label: string }[] = [
   { value: "male", label: "Férfiak" },
@@ -21,7 +51,7 @@ const choices: { value: Interest; label: string }[] = [
   { value: "both", label: "Mindkettő" },
 ];
 
-export default function EditPreferencesView({ interest, setInterest, minAge, setMinAge, maxAge, setMaxAge, loading, saving, save, goBack }: Props) {
+export default function EditPreferencesView({ interest, setInterest, minAge, setMinAge, maxAge, setMaxAge, smoking, setSmoking, hasChildren, setHasChildren, pets, setPets, loading, saving, save, goBack }: Props) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -57,6 +87,24 @@ export default function EditPreferencesView({ interest, setInterest, minAge, set
                 </View>
               </View>
               <Text style={{ color: "#747d8c", marginTop: 12, marginBottom: 28 }}>A Felfedezés csak akkor mutat egy profilt, ha mindkettőtök nemi és életkori preferenciái megfelelnek egymásnak. A már korábban kedvelt vagy elutasított profilok továbbra sem jelennek meg újra.</Text>
+              <Text style={{ fontSize: 20, fontWeight: "700", marginBottom: 16, color: "#2f3542" }}>További szűrők</Text>
+              <ChoiceGroup title="Dohányzás" value={smoking} onChange={setSmoking} options={[
+                { value: "any", label: "Nem számít" },
+                { value: "never", label: "Csak nemdohányzók" },
+              ]} />
+              <ChoiceGroup title="Van gyermeke?" value={hasChildren} onChange={setHasChildren} options={[
+                { value: "any", label: "Nem számít" },
+                { value: "yes", label: "Csak akinek van gyermeke" },
+                { value: "no", label: "Csak akinek nincs gyermeke" },
+              ]} />
+              <ChoiceGroup title="Háziállatok" value={pets} onChange={setPets} options={[
+                { value: "any", label: "Nem számít" },
+                { value: "no_cats", label: "Macskások kizárása" },
+                { value: "no_dogs", label: "Kutyások kizárása" },
+              ]} />
+              <Text style={{ color: "#747d8c", marginBottom: 20 }}>
+                A szigorú szűrőknél a hiányzó profiladatokat is kizárjuk, mert nem tudjuk ellenőrizni a feltételt.
+              </Text>
               <TouchableOpacity onPress={save} disabled={saving} accessibilityRole="button"
                 style={{ backgroundColor: saving ? "#ff8b96" : "#ff4757", borderRadius: 14, padding: 17, alignItems: "center" }}>
                 {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>Változtatások mentése</Text>}

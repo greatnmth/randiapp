@@ -1,6 +1,6 @@
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
-import { useRouter } from "expo-router";
 import { auth } from "../firebaseConfig";
 import {
   getUserById,
@@ -15,6 +15,9 @@ export function useEditPreferences() {
   const [minAge, setMinAge] = useState("18");
   const [maxAge, setMaxAge] = useState("35");
   const [existingPreferences, setExistingPreferences] = useState<UserPreferences>({ minAge: 18, maxAge: 35 });
+  const [smoking, setSmoking] = useState<NonNullable<UserPreferences["smoking"]>>("any");
+  const [hasChildren, setHasChildren] = useState<NonNullable<UserPreferences["hasChildren"]>>("any");
+  const [pets, setPets] = useState<NonNullable<UserPreferences["pets"]>>("any");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -34,6 +37,9 @@ export function useEditPreferences() {
       setExistingPreferences(prefs);
       setMinAge(String(prefs.minAge));
       setMaxAge(String(prefs.maxAge));
+      setSmoking(prefs.smoking ?? "any");
+      setHasChildren(prefs.hasChildren ?? "any");
+      setPets(prefs.pets ?? "any");
     } catch (error) {
       Alert.alert("Betöltési hiba", error instanceof Error ? error.message : "Nem sikerült betölteni az adatokat.");
     } finally {
@@ -58,7 +64,7 @@ export function useEditPreferences() {
     try {
       setSaving(true);
       // Megtartjuk a korábban tárolt, még nem szerkeszthető további preferenciákat.
-      await updateUserSearchPreferences(uid, interest, { ...existingPreferences, minAge: min, maxAge: max });
+      await updateUserSearchPreferences(uid, interest, { ...existingPreferences, minAge: min, maxAge: max, smoking, hasChildren, pets });
       Alert.alert("Sikeres mentés", "A keresési beállításaid frissültek.", [
         { text: "Rendben", onPress: () => router.back() },
       ]);
@@ -69,5 +75,7 @@ export function useEditPreferences() {
     }
   };
 
-  return { interest, setInterest, minAge, setMinAge, maxAge, setMaxAge, loading, saving, save, goBack: () => router.back() };
+  return { interest, setInterest, minAge, setMinAge, maxAge, setMaxAge,
+    smoking, setSmoking, hasChildren, setHasChildren, pets, setPets,
+    loading, saving, save, goBack: () => router.back() };
 }
