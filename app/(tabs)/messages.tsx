@@ -1,15 +1,6 @@
-import { Text, View } from "react-native";
-
-export default function Messages() {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>Üzenetek később</Text>
-    </View>
-  );
+import ConversationsView from "../../components/chat/ConversationsView";
+import { useConversations } from "../../hooks/useConversations";
+export default function MessagesScreen() {
+  const state = useConversations();
+  return <ConversationsView {...state} />;
 }
