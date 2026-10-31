@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { auth } from "../firebaseConfig";
-import { sendChatMessage, subscribeMessages, verifyConversation, type ChatMessage } from "../services/chatService";
+import { markConversationRead, sendChatMessage, subscribeMessages, verifyConversation, type ChatMessage } from "../services/chatService";
 import { getUserById, type UserProfile } from "../services/userService";
 
 export function useChat(matchId: string) {
+  const markedLatest = useRef<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [partner, setPartner] = useState<UserProfile | null>(null);
   const [text, setText] = useState("");
@@ -14,6 +15,7 @@ export function useChat(matchId: string) {
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
+    markedLatest.current = null;
     setLoading(true); setAuthorized(false); setMessages([]); setPartner(null); setError(null);
     const load = async () => {
       try {
@@ -23,7 +25,18 @@ export function useChat(matchId: string) {
         const profile = await getUserById(otherUid);
         if (!active) return;
         setPartner(profile); setAuthorized(true);
-        unsubscribe = subscribeMessages(matchId, data => { if (active) { setMessages(data); setLoading(false); } }, e => { if (active) { setError(e.message); setLoading(false); } });
+        unsubscribe = subscribeMessages(matchId, data => {
+          if (active) {
+            setMessages(data); setLoading(false);
+            const newestIncoming = [...data].reverse().find(m => m.senderId !== uid && m.createdAt);
+            if (newestIncoming && newestIncoming.id !== markedLatest.current) {
+              markedLatest.current = newestIncoming.id;
+              void markConversationRead(matchId).catch(e => {
+                if (active) setError(e instanceof Error ? e.message : "Az olvasottság mentése sikertelen.");
+              });
+            }
+          }
+        }, e => { if (active) { setError(e.message); setLoading(false); } });
       } catch (e) { if (active) { setError(e instanceof Error ? e.message : "A beszélgetés nem érhető el."); setLoading(false); } }
     };
     void load();

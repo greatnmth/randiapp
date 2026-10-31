@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, where, type Timestamp } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where, type Timestamp } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
 
 export type ChatMessage = { id: string; senderId: string; text: string; createdAt: Timestamp | null };
@@ -9,7 +9,6 @@ export const matchIdFor = (a: string, b: string) => [a, b].sort().join("_");
 export function subscribeMyConversations(onData: (items: MatchConversation[]) => void, onError: (error: Error) => void) {
   const uid = auth.currentUser?.uid;
   if (!uid) { onError(new Error("Jelentkezz be az üzenetek megtekintéséhez.")); return () => {}; }
-  
   return onSnapshot(query(collection(db, "matches"), where("users", "array-contains", uid)), snap => {
     onData(snap.docs.flatMap(d => {
       const users = d.data().users;
@@ -34,6 +33,17 @@ export function subscribeMessages(matchId: string, onData: (items: ChatMessage[]
   return onSnapshot(q, snap => onData(snap.docs.map(d => ({ id: d.id, senderId: d.data().senderId, text: d.data().text, createdAt: d.data().createdAt ?? null })).reverse()), onError);
 }
 
+// Csak a legutolsó üzenetet figyeljük, így nem kell minden beszélgetés teljes történetét letölteni.
+export function subscribeLastMessage(matchId: string, onData: (message: ChatMessage | null) => void, onError: (error: Error) => void) {
+  const q = query(collection(db, "matches", matchId, "messages"), orderBy("createdAt", "desc"), limit(1));
+  return onSnapshot(q, snap => {
+    const last = snap.docs[0];
+    if (!last) { onData(null); return; }
+    const data = last.data();
+    onData({ id: last.id, senderId: data.senderId, text: data.text, createdAt: data.createdAt ?? null });
+  }, onError);
+}
+
 export async function sendChatMessage(matchId: string, text: string) {
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error("Nincs bejelentkezett felhasználó.");
@@ -41,4 +51,18 @@ export async function sendChatMessage(matchId: string, text: string) {
   if (!content || content.length > 1000) throw new Error("Az üzenet 1–1000 karakter hosszú lehet.");
   await verifyConversation(matchId, uid);
   await addDoc(collection(db, "matches", matchId, "messages"), { senderId: uid, text: content, createdAt: serverTimestamp() });
+}
+
+// A felhasználó saját olvasási állapota egy beszélgetésen belül.
+export function subscribeReadState(matchId: string, uid: string, onData: (readAt: Timestamp | null) => void, onError: (error: Error) => void) {
+  return onSnapshot(doc(db, "matches", matchId, "readStates", uid), snapshot => {
+    onData(snapshot.exists() ? (snapshot.data().lastReadAt as Timestamp | null) ?? null : null);
+  }, onError);
+}
+
+export async function markConversationRead(matchId: string) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("Nincs bejelentkezett felhasználó.");
+  await verifyConversation(matchId, uid);
+  await setDoc(doc(db, "matches", matchId, "readStates", uid), { lastReadAt: serverTimestamp() });
 }
