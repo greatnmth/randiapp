@@ -10,6 +10,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
+import { getBlockedUserIds, isBlockedEitherWay } from "./safetyService";
 import { getUserById, UserProfile } from "./userService";
 export type LikeType = "like" | "dislike";
 
@@ -24,6 +25,7 @@ export const saveProfileDecision = async (
   }
 
   const currentUserId = currentUser.uid;
+  if (await isBlockedEitherWay(targetUserId)) throw new Error("Tiltott felhasználóval nem lehet párosítani.");
   const decisionId = `${currentUserId}_${targetUserId}`;
 
   await setDoc(doc(db, "likes", decisionId), {
@@ -108,9 +110,10 @@ export const getMyMatches = async (): Promise<UserProfile[]> => {
   );
 
   const snapshot = await getDocs(q);
+  const blockedIds = await getBlockedUserIds();
 
   const profiles = await Promise.all(
-    snapshot.docs.filter(matchDoc => matchDoc.data().status !== "ended").map(async (matchDoc) => {
+    snapshot.docs.filter(matchDoc => matchDoc.data().status !== "ended" && !(matchDoc.data().users as string[]).some(id => blockedIds.has(id))).map(async (matchDoc) => {
       const users = matchDoc.data().users as string[];
 
       const otherUserId = users.find(

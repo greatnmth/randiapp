@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
+import { useFocusEffect } from "expo-router";
 import { endMatch, getMyMatches } from "../services/likeService";
 import { UserProfile } from "../services/userService";
 
@@ -21,7 +22,7 @@ export const useMatches = () => {
     }
   }, []);
 
-  useEffect(() => { void reload(); }, [reload]);
+  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
 
   const unmatch = async (otherUid: string) => {
     if (endingUid) return;

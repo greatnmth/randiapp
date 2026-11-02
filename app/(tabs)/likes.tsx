@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, Modal, Text, View, useColorScheme } from "react-native";
+import { ActivityIndicator, Modal, Text, View, useColorScheme } from "react-native";
+import ConfirmUnmatchModal from "../../components/common/ConfirmUnmatchModal";
 import DiscoveryProfileDetails from "../../components/discovery/DiscoveryProfileDetails";
 import MatchesView from "../../components/matches/MatchesView";
 import { getGlobalStyles } from "../../constants/GlobalStyles";
@@ -11,6 +12,7 @@ export default function LikesScreen() {
   const styles = getGlobalStyles(theme);
   const { matches, loading, error, endingUid, unmatch } = useMatches();
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
+  const [pendingUnmatch, setPendingUnmatch] = useState<UserProfile | null>(null);
 
   if (loading) {
     return (
@@ -28,11 +30,21 @@ export default function LikesScreen() {
         styles={styles}
         onOpenProfile={setSelectedProfile}
         endingUid={endingUid}
-        onUnmatch={profile => Alert.alert(
-          "Párosítás megszüntetése",
-          `Biztosan megszünteted a párosítást ${profile.fullName} felhasználóval? A beszélgetés többé nem lesz elérhető.`,
-          [{ text: "Mégse", style: "cancel" }, { text: "Megszüntetés", style: "destructive", onPress: () => { void unmatch(profile.uid).catch(() => {}); } }]
-        )}
+        onUnmatch={setPendingUnmatch}
+      />
+      <ConfirmUnmatchModal
+        visible={pendingUnmatch !== null}
+        partnerName={pendingUnmatch?.fullName ?? "a partner"}
+        busy={endingUid !== null}
+        onCancel={() => setPendingUnmatch(null)}
+        onConfirm={() => {
+          if (!pendingUnmatch) return;
+          const uid = pendingUnmatch.uid;
+          void unmatch(uid).then(() => {
+            setPendingUnmatch(null);
+            setSelectedProfile(null);
+          }).catch(() => {});
+        }}
       />
       <Modal
         visible={selectedProfile !== null}

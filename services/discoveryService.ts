@@ -5,6 +5,7 @@ import {
   where,
 } from "firebase/firestore";
 import { calculateAge } from "../utils/calculateAge";
+import { getBlockedUserIds } from "./safetyService";
 
 import { auth, db } from "../firebaseConfig";
 import { getMyDecidedUserIds } from "./likeService";
@@ -28,6 +29,7 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
   }
 
 
+  const blockedIds = await getBlockedUserIds();
   const decidedUserIds = await getMyDecidedUserIds();
   const decidedSet = new Set(decidedUserIds);
 
@@ -43,7 +45,8 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
   const profiles = snapshot.docs
     .map((doc) => doc.data() as UserProfile)
     .filter((profile) => profile.uid !== currentUser.uid)
-    .filter((profile) => !decidedSet.has(profile.uid));
+    .filter((profile) => !decidedSet.has(profile.uid))
+    .filter((profile) => !blockedIds.has(profile.uid));
 
   const filteredProfiles = profiles.filter((profile) => {
   // ---------- NEMI PREFERENCIA ----------

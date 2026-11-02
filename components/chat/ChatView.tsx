@@ -7,6 +7,7 @@ import {
 import type { ReturnTypeUseChat } from "../../hooks/chatTypes";
 import type { ChatMessage } from "../../services/chatService";
 import ConfirmUnmatchModal from "../common/ConfirmUnmatchModal";
+import SafetyActions from "../common/SafetyActions";
 import DiscoveryProfileDetails from "../discovery/DiscoveryProfileDetails";
 
 type ChatRow =
@@ -36,6 +37,7 @@ export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
   const router = useRouter();
   const listRef = useRef<FlatList<ChatRow>>(null);
   const initialScrollDone = useRef(false);
@@ -87,11 +89,23 @@ export default function ChatView({ chat }: { chat: ReturnTypeUseChat }) {
         </Pressable>
       </View>
       {menuOpen && chat.authorized && chat.partner ? (
-        <Pressable accessibilityRole="button"
-          onPress={() => { setMenuOpen(false); setConfirmOpen(true); }}
-          style={{ backgroundColor: "#fff5f5", padding: 16, alignItems: "center" }}>
-          <Text style={{ color: "#c0392b", fontWeight: "700" }}>Párosítás és chat megszüntetése…</Text>
-        </Pressable>
+        <View style={{ backgroundColor: "white", borderBottomWidth: 1, borderColor: "#eee" }}>
+          <Pressable accessibilityRole="button"
+            onPress={() => { setMenuOpen(false); setConfirmOpen(true); }}
+            style={{ padding: 16 }}>
+            <Text style={{ color: "#c0392b", fontWeight: "700" }}>Párosítás és chat megszüntetése…</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button"
+            onPress={() => { setMenuOpen(false); setSafetyOpen(true); }}
+            style={{ padding: 16 }}>
+            <Text style={{ color: "#c0392b", fontWeight: "700" }}>Felhasználó tiltása / jelentése…</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {chat.partner ? (
+        <SafetyActions userId={chat.partner.uid} name={chat.partner.fullName}
+          hideTrigger externalOpen={safetyOpen} onExternalClose={() => setSafetyOpen(false)}
+          onBlocked={() => router.replace("/(tabs)/messages")} />
       ) : null}
       <ConfirmUnmatchModal
         visible={confirmOpen}

@@ -1,5 +1,6 @@
 import { addDoc, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where, type Timestamp } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
+import { getBlockedUserIds, isBlockedEitherWay } from "./safetyService";
 
 export type ChatMessage = { id: string; senderId: string; text: string; createdAt: Timestamp | null };
 export type MatchConversation = { id: string; otherUserId: string };
@@ -9,10 +10,11 @@ export const matchIdFor = (a: string, b: string) => [a, b].sort().join("_");
 export function subscribeMyConversations(onData: (items: MatchConversation[]) => void, onError: (error: Error) => void) {
   const uid = auth.currentUser?.uid;
   if (!uid) { onError(new Error("Jelentkezz be az üzenetek megtekintéséhez.")); return () => {}; }
-  return onSnapshot(query(collection(db, "matches"), where("users", "array-contains", uid)), snap => {
+  return onSnapshot(query(collection(db, "matches"), where("users", "array-contains", uid)), async snap => {
+    const blockedIds = await getBlockedUserIds();
     onData(snap.docs.flatMap(d => {
       const users = d.data().users;
-      if (!Array.isArray(users) || users.length !== 2 || !users.includes(uid) || d.data().status === "ended") return [];
+      if (!Array.isArray(users) || users.length !== 2 || !users.includes(uid) || d.data().status === "ended" || users.some((id: string) => blockedIds.has(id))) return [];
       const otherUserId = users.find((id: unknown) => typeof id === "string" && id !== uid);
       return otherUserId ? [{ id: d.id, otherUserId }] : [];
     }));
@@ -25,7 +27,9 @@ export async function verifyConversation(matchId: string, uid: string) {
   if (!snap.exists() || snap.data()?.status === "ended" || !Array.isArray(users) || users.length !== 2 || !users.includes(uid) || matchId !== [...users].sort().join("_")) {
     throw new Error("Ehhez a beszélgetéshez nincs hozzáférésed.");
   }
-  return users.find((id: string) => id !== uid) as string;
+  const otherUid = users.find((id: string) => id !== uid) as string;
+  if (await isBlockedEitherWay(otherUid)) throw new Error("A felhasználó tiltva van.");
+  return otherUid;
 }
 
 export function subscribeMessages(matchId: string, onData: (items: ChatMessage[]) => void, onError: (error: Error) => void) {

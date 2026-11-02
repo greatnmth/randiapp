@@ -108,6 +108,7 @@ export default function HomeView({
             { title: "Profiladatok", icon: "person-outline", route: "/edit-profile" },
             { title: "Profilképek", icon: "images-outline", route: "/edit-photos" },
             { title: "Keresési preferenciák", icon: "options-outline", route: "/edit-preferences" },
+            { title: "Tiltott felhasználók", icon: "ban-outline", route: "/blocked-users" },
           ] as const).map((item) => (
             <TouchableOpacity
               key={item.route}

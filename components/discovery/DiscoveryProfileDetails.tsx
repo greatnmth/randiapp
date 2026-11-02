@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import type { UserProfile } from "../../services/userService";
 import { calculateAge } from "../../utils/calculateAge";
+import SafetyActions from "../common/SafetyActions";
 
 type Props = {
   profile: UserProfile;
@@ -48,7 +49,8 @@ export default function DiscoveryProfileDetails({ profile, onClose }: Props) {
         <TouchableOpacity onPress={onClose} accessibilityLabel="Vissza" style={{ padding: 8, marginRight: 12 }}>
           <Ionicons name="arrow-back" size={24} color="#2f3542" />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: "#2f3542" }}>Részletes profil</Text>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: "#2f3542", flex: 1 }}>Részletes profil</Text>
+        <SafetyActions userId={profile.uid} name={profile.fullName} compact onBlocked={onClose} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 36 }}>
         <Text style={{ fontSize: 26, fontWeight: "800", color: "#2f3542", marginBottom: 12 }}>

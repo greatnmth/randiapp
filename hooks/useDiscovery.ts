@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 import { auth } from "../firebaseConfig";
 import { fetchDiscoveryProfiles } from "../services/discoveryService";
@@ -71,9 +72,7 @@ const handleDislike = async (targetUserId: string) => {
   }
 };
 
-  useEffect(() => {
-    loadProfiles();
-  }, []);
+  useFocusEffect(useCallback(() => { void loadProfiles(); }, []));
 
   return {
   profiles,
