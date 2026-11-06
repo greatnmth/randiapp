@@ -49,14 +49,14 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     .filter((profile) => !blockedIds.has(profile.uid));
 
   const filteredProfiles = profiles.filter((profile) => {
-  // ---------- NEMI PREFERENCIA ----------
+  
 
-  // Én keresem-e az ő nemét?
+  
   const matchesMyInterest =
     currentUserProfile.interest === "both" ||
     profile.gender === currentUserProfile.interest;
 
-  // Ő keresi-e az én nememet?
+  
   const matchesTheirInterest =
     profile.interest === "both" ||
     profile.interest === currentUserProfile.gender;
@@ -65,10 +65,7 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     return false;
   }
 
-  // ---------- ÉLETKOR ----------
-
-  // Az új rendszerhez mindkét profilnak rendelkeznie kell
-  // születési dátummal és preferenciákkal.
+  
   if (
     !profile.birthDate ||
     !profile.preferences ||
@@ -86,12 +83,12 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     profile.birthDate
   );
 
-  // Ő megfelel-e az én korpreferenciámnak?
+  
   const matchesMyAgePreference =
     profileAge >= currentUserProfile.preferences.minAge &&
     profileAge <= currentUserProfile.preferences.maxAge;
 
-  // Én megfelelek-e az ő korpreferenciájának?
+  
   const matchesTheirAgePreference =
     myAge >= profile.preferences.minAge &&
     myAge <= profile.preferences.maxAge;
@@ -100,9 +97,7 @@ export const fetchDiscoveryProfiles = async (): Promise<UserProfile[]> => {
     return false;
   }
 
-  // Az alábbi feltételek csak a saját keresési preferenciáimat
-  // érvényesítik a másik profilján. A hiányzó adat szigorú
-  // szűrő esetén nem tekinthető automatikusan egyezésnek.
+  
   const prefs = currentUserProfile.preferences;
 
   if (prefs.smoking === "never" && profile.smoking !== "never") {

@@ -1,6 +1,6 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
-import { endMatch } from "./likeService";
+
 
 const myUid = () => {
   const uid = auth.currentUser?.uid;
@@ -50,18 +50,27 @@ export async function blockUser(otherUid: string): Promise<void> {
   await setDoc(doc(db, "blocks", `${uid}_${otherUid}`), {
     fromUserId: uid, toUserId: otherUid, createdAt: serverTimestamp(),
   });
-
-  try { await endMatch(otherUid); }
-  catch (e) {
-    if (!(e instanceof Error && e.message === "Nem található aktív párosítás.")) {
-      throw new Error("A tiltás mentve, de a párosítás lezárása nem sikerült. Ellenőrizd a Firestore-ban.");
-    }
+  
+  const matchRef = doc(db, "matches", [uid, otherUid].sort().join("_"));
+  const matchSnap = await getDoc(matchRef);
+  if (matchSnap.exists() && matchSnap.data().status !== "ended") {
+    await updateDoc(matchRef, { status: "ended", endedBy: uid, endedAt: serverTimestamp() });
   }
 }
 
 export async function unblockUser(otherUid: string): Promise<void> {
   const uid = myUid();
-  await deleteDoc(doc(db, "blocks", `${uid}_${otherUid}`));
+  if (!otherUid || otherUid === uid) throw new Error("Érvénytelen felhasználó.");
+  const blockRef = doc(db, "blocks", `${uid}_${otherUid}`);
+  const existing = await getDoc(blockRef);
+  if (!existing.exists()) return;
+  const users = [uid, otherUid].sort();
+  const resetRef = doc(db, "reconnects", users.join("_"));
+  
+  const batch = writeBatch(db);
+  batch.set(resetRef, { users, resetBy: uid, resetAt: serverTimestamp() });
+  batch.delete(blockRef);
+  await batch.commit();
 }
 
 export async function reportUser(otherUid: string, reason: ReportReason, details = ""): Promise<void> {
@@ -69,7 +78,7 @@ export async function reportUser(otherUid: string, reason: ReportReason, details
   if (!otherUid || otherUid === uid) throw new Error("Érvénytelen felhasználó.");
   if (!reportReasons.some(r => r.value === reason)) throw new Error("Érvénytelen jelentési indok.");
   if (details.length > 500) throw new Error("A megjegyzés legfeljebb 500 karakter lehet.");
-
+  
   await setDoc(doc(db, "reports", `${uid}_${otherUid}`), {
     reporterId: uid, reportedUserId: otherUid, reason, details: details.trim(), createdAt: serverTimestamp(),
   });

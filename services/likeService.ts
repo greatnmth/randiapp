@@ -46,6 +46,13 @@ const checkAndCreateMatch = async (
   currentUserId: string,
   targetUserId: string
 ): Promise<boolean> => {
+  const users = [currentUserId, targetUserId].sort();
+  const matchId = users.join("_");
+  const resetSnap = await getDoc(doc(db, "reconnects", matchId));
+  const resetAt = resetSnap.exists() ? resetSnap.data().resetAt : null;
+  const myLike = await getDoc(doc(db, "likes", `${currentUserId}_${targetUserId}`));
+  if (!myLike.exists() || myLike.data().type !== "like" ||
+      (resetAt && (!myLike.data().createdAt || myLike.data().createdAt.toMillis() <= resetAt.toMillis()))) return false;
   const reverseDecisionId = `${targetUserId}_${currentUserId}`;
   const reverseLikeRef = doc(db, "likes", reverseDecisionId);
   const reverseLikeSnap = await getDoc(reverseLikeRef);
@@ -56,17 +63,19 @@ const checkAndCreateMatch = async (
 
   const reverseLikeData = reverseLikeSnap.data();
 
-  if (reverseLikeData.type !== "like") {
+  if (reverseLikeData.type !== "like" ||
+      (resetAt && (!reverseLikeData.createdAt || reverseLikeData.createdAt.toMillis() <= resetAt.toMillis()))) {
     return false;
   }
 
-  const users = [currentUserId, targetUserId].sort();
-  const matchId = users.join("_");
-
-  // Ha a kapcsolat korábban megszűnt, azt nem aktiváljuk újra.
+  
   const matchRef = doc(db, "matches", matchId);
   const existing = await getDoc(matchRef);
-  if (existing.exists()) return existing.data().status !== "ended";
+  if (existing.exists()) {
+    if (existing.data().status !== "ended") return true;
+    await updateDoc(matchRef, { status: "active", reopenedAt: serverTimestamp() });
+    return true;
+  }
   await setDoc(matchRef, {
     users,
     status: "active",
@@ -90,9 +99,21 @@ export const getMyDecidedUserIds = async (): Promise<string[]> => {
     where("fromUserId", "==", currentUser.uid)
   );
 
-  const snapshot = await getDocs(q);
-
-  return snapshot.docs.map((doc) => doc.data().toUserId);
+  const [snapshot, resets] = await Promise.all([
+    getDocs(q),
+    getDocs(query(collection(db, "reconnects"), where("users", "array-contains", currentUser.uid))),
+  ]);
+  const resetByPartner = new Map<string, number>();
+  resets.docs.forEach(d => {
+    const data = d.data();
+    const other = (data.users as string[]).find(id => id !== currentUser.uid);
+    if (other && data.resetAt) resetByPartner.set(other, data.resetAt.toMillis());
+  });
+  return snapshot.docs.filter(d => {
+    const data = d.data();
+    const resetTime = resetByPartner.get(data.toUserId);
+    return resetTime === undefined || (data.createdAt && data.createdAt.toMillis() > resetTime);
+  }).map(d => d.data().toUserId);
 };
 
 export const getMyMatches = async (): Promise<UserProfile[]> => {
