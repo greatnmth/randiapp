@@ -1,53 +1,188 @@
+# Randiapp – Társkereső mobilalkalmazás
 
-# szakdolgozat
+**React Native (Expo) és Firebase technológiákra épülő társkereső mobilalkalmazás**
 
-# Welcome to your Expo app 👋
+A Randiapp egy szakdolgozati projekt keretében fejlesztett mobilalkalmazás, amelynek célja egy korszerű, felhasználói preferenciákon alapuló online társkereső rendszer megvalósítása.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Az alkalmazás lehetőséget biztosít felhasználói profilok létrehozására, potenciális partnerek felfedezésére, kölcsönös kedvelések alapján párosítások kialakítására, valamint a párosított felhasználók közötti üzenetváltásra.
 
-## Get started
+A projekt a **Szegedi Tudományegyetem Programtervező informatikus BSc szakán** készült szakdolgozat gyakorlati megvalósítása.
 
-1. Install dependencies
+## Technológiai háttér
 
-   ```bash
-   npm install
-   ```
+| Technológia | Felhasználás |
+|---|---|
+| React Native | Mobilalkalmazás felhasználói felülete |
+| Expo SDK 54 | Fejlesztési környezet és eszközök |
+| TypeScript | Típusbiztos alkalmazásfejlesztés |
+| Expo Router | Fájlalapú navigáció |
+| Firebase Authentication | Felhasználói hitelesítés |
+| Cloud Firestore | Profilok, kedvelések, párosítások és üzenetek tárolása |
+| Firebase Storage | Profilképek tárolása |
+| Firebase Cloud Functions | Szerveroldali fióktörlési folyamat |
+| AsyncStorage | Hitelesítési munkamenet megőrzése |
 
-2. Start the app
+## Főbb funkciók
 
-   ```bash
-   npx expo start
-   ```
+### Felhasználói fiókok és profilkezelés
 
-In the output, you'll find options to open the app in a
+- Regisztráció és bejelentkezés e-mail-címmel és jelszóval.
+- Felhasználói profil létrehozása a kezdeti adatmegadási folyamat során.
+- Profiladatok és bemutatkozás szerkesztése.
+- Profilképek feltöltése, módosítása és eltávolítása.
+- Keresési preferenciák beállítása.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+A felhasználói profil többek között a születési dátumot, nemet, lakóhelyet, bemutatkozást, érdeklődési köröket, életmódbeli jellemzőket és kapcsolati célokat tartalmazhatja.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Profilok felfedezése
 
-## Get a fresh project
+Az alkalmazás a megadott keresési preferenciák alapján jeleníti meg a potenciális partnereket.
 
-When you're ready, run:
+A szűrés figyelembe veszi:
 
-```bash
-npm run reset-project
+- A keresett felhasználók nemét.
+- A preferált életkori tartományt.
+- A két felhasználó kölcsönös nemi és életkori preferenciáit.
+- A dohányzással, gyermekvállalással és háziállatokkal kapcsolatos beállításokat.
+- A korábbi kedveléseket, elutasításokat és tiltásokat.
+
+A felhasználók egyenként megjelenített profilokról dönthetnek kedveléssel vagy elutasítással.
+
+### Párosítás és üzenetküldés
+
+Amennyiben két felhasználó kölcsönösen kedveli egymást, az alkalmazás párosítást hoz létre.
+
+A párosításokhoz kapcsolódó funkciók:
+
+- Új párosítás jelzése.
+- Párosított felhasználók megtekintése.
+- Valós idejű üzenetküldés a Firestore segítségével.
+- Beszélgetések és olvasottsági állapotok kezelése.
+- Párosítás megszüntetése.
+
+### Biztonsági funkciók
+
+A felhasználók védelmét az alábbi alkalmazásszintű funkciók támogatják:
+
+- Felhasználók tiltása és tiltás feloldása.
+- Nem megfelelő profilok jelentése.
+- Párosítások megszüntetése.
+- Fióktörlés kezdeményezése jelszavas újrahitelesítéssel.
+
+A fióktörléshez Firebase Cloud Function készült, amely a kapcsolódó felhasználói adatok eltávolítását kezeli. A funkció működésének további ellenőrzése szükséges.
+
+## Projektstruktúra
+
+```text
+randiapp/
+├── app/                 # Expo Router képernyők és útvonalak
+├── components/          # Felhasználói felület komponensei
+│   ├── auth/            # Bejelentkezés és regisztráció
+│   ├── chat/            # Beszélgetések
+│   ├── discovery/       # Profilok felfedezése
+│   ├── home/            # Saját profil
+│   ├── matches/         # Párosítások
+│   ├── onboarding/      # Kezdeti profilkitöltés
+│   └── profile/         # Profilszerkesztés
+├── hooks/               # Állapotkezelés és alkalmazáslogika
+├── services/            # Firebase-adatműveletek
+├── functions/           # Firebase Cloud Functions
+├── constants/           # Stílusok és konstansok
+├── utils/               # Segédfüggvények
+├── assets/              # Képi erőforrások
+├── firebaseConfig.ts    # Firebase klienskonfiguráció
+├── app.json             # Expo-konfiguráció
+└── package.json         # Függőségek és parancsok
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Az alkalmazás a megjelenítési komponenseket, az üzleti logikát kezelő egyedi React hookokat és a Firebase-adatelérési műveleteket külön rétegekbe szervezi.
 
-## Learn more
+## Telepítés és futtatás
 
-To learn more about developing your project with Expo, look at the following resources:
+### Előfeltételek
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Node.js és npm
+- Git
+- Android Studio és Android-emulátor, vagy kompatibilis mobilos fejlesztési környezet
+- Saját Firebase-projekt a szükséges szolgáltatásokkal
 
-## Join the community
+### 1. Repository klónozása
 
-Join our community of developers creating universal apps.
+```bash
+git clone https://github.com/greatnmth/randiapp.git
+cd randiapp
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 2. Függőségek telepítése
+
+```bash
+npm install
+```
+
+### 3. Firebase beállítása
+
+A Firebase-kapcsolat konfigurációja a `firebaseConfig.ts` fájlban található.
+
+Saját Firebase-projekt használatához szükséges a megfelelő klienskonfiguráció megadása, az Authentication, Firestore és Storage szolgáltatások beállítása, valamint a hozzáférési szabályok konfigurálása.
+
+A Firebase Cloud Functions használatához külön telepítés és telepítési jogosultság is szükséges lehet.
+
+### 4. Az alkalmazás indítása
+
+```bash
+npx expo start
+```
+
+Android-emulátoron:
+
+```bash
+npm run android
+```
+
+A projekt fejlesztése és funkcionális tesztelése elsősorban Android Studio emulátorkörnyezetben történt.
+
+**Megjegyzés:** a repository klónozása önmagában nem garantálja az összes funkció működését. A futtatáshoz megfelelő Firebase-konfiguráció, jogosultságok és szükség esetén telepített Cloud Functions szükséges.
+
+## Tesztelés és ismert korlátozások
+
+A fejlesztés során az alkalmazás funkcióinak ellenőrzése Android-emulátoron történt.
+
+A szakdolgozatban dokumentált funkcionális tesztelés 10 tesztesetet tartalmazott, amelyek közül 9 sikeres volt.
+
+Az ismert korlátozások:
+
+- A fióktörlés teljes folyamata további javítást és ellenőrzést igényel.
+- Az iOS-platformon, Expo Go környezetben indítási problémák jelentkeztek.
+- Az alkalmazás szakdolgozati prototípus, nem éles üzemi használatra kész szolgáltatás.
+- Az adatvédelmi és biztonsági beállításokat éles használat előtt külön felül kell vizsgálni.
+
+## Továbbfejlesztési lehetőségek
+
+A projekt későbbi bővítésének lehetséges irányai:
+
+- Helyalapú és távolság szerinti keresés.
+- Értesítések bevezetése.
+- További profil- és keresési funkciók.
+- Az adatvédelmi és biztonsági mechanizmusok megerősítése.
+- Szélesebb körű automatizált és eszközspecifikus tesztelés.
+- Az iOS-kompatibilitás fejlesztése.
+
+## Szakdolgozati háttér
+
+**Szakdolgozat címe:** Társkereső mobilalkalmazás fejlesztése React Native (Expo) és Firebase technológia alkalmazásával
+
+**Készítette:** Németh Gréta  
+**Intézmény:** Szegedi Tudományegyetem, Természettudományi és Informatikai Kar  
+**Képzés:** Programtervező informatikus BSc  
+**Témavezető:** Dr. Jász Judit  
+**Év:** 2026
+
+A repository a szakdolgozat gyakorlati megvalósításának forráskódját tartalmazza.
+
+## Felhasználási megjegyzés
+
+A projekt oktatási és demonstrációs célból készült.
+
+A repository nyilvánosan megtekinthető és klónozható. A nyilvános elérhetőség önmagában nem jelent engedélyt a forráskód korlátlan újrafelhasználására vagy terjesztésére.
+
+A projekt jelenleg nem tartalmaz külön licencfájlt.
